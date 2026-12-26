@@ -1,0 +1,67 @@
+# .eval-workspace 现状总览（STATUS.md）
+
+> **用途**：30 秒一页现状面板。跨会话恢复或接手时**先读本页**；聊记录不是存档，一切进度、约束与验收以本文件与引用文件为准。
+
+- **项目 / 实验编号**：`{{PROJECT_ID}} / {{EXP_ID}}`
+- **评测级别**：`[ ] 日常迭代快筛（仅对内有效，不外传）`  |  `[ ] 正式结论（须过完整四步铁序与独立验收）`
+- **最近更新时间**：`{{UPDATED_AT_ISO}}`
+- **当前负责人**：`{{OWNER}}`
+- **当前阶段（十步闭环）**：`第 {{STEP_NUM}} / 10 步 — {{STEP_NAME}}`
+- **当前一句话决定**：`{{ONE_LINE_DECISION}}`
+- **预算使用**：`已花 ${{SPENT_USD}} / 上限 ${{BUDGET_CAP_USD}}（{{SPENT_PCT}}%）`
+- **全局执行与验收门禁字段（供 `lint_gate.py --workspace` 校验）**：
+  - `run_status`: `PENDING`
+  - `verification_status`: `UNVERIFIED`
+  - `reviewer_id`: `""`
+  - `verification_record`: `""`
+
+---
+
+## 一、任务双状态追踪表（强制区分 `DONE` 与 `VERIFIED`）
+
+> **铁律**：`DONE`（跑完/写完）**≠** `VERIFIED`（验收过）。执行方严禁自标 `VERIFIED`；升级为 `VERIFIED` **必须**填写独立的 `reviewer_id`（优先全新只读核对 agent / 跨模型家族或人工复核者）与证据路径。
+
+合法状态枚举：`PENDING` | `RUNNING` | `BLOCKED` | `DONE` | `VERIFIED` | `CANCELLED`
+
+| 任务 ID | 步骤 / 工作项 | 状态 | 执行方 | `reviewer_id`（`VERIFIED` 必填） | 证据路径 / 运行编号 | 备注（含异常） |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| T01 | 读 30–100 条真实记录与粗分类 | `PENDING` | — | — | — | — |
+| T02 | 写下决定卡并获人类第一反应确认 | `PENDING` | — | — | `DECISION_CARDS.md` | — |
+| T03 | 预登记实验卡 git commit 锁死 | `PENDING` | — | — | `EXPERIMENT_CARD.md` | 须早于首次运行 |
+| T04 | `preflight`（`oracle`/`nop`）与 `probe`（8 项接口探针） | `PENDING` | — | — | — | 未全过禁开跑 |
+| T05 | 假模型空跑彩排 + 3–5 题冒烟 | `PENDING` | — | — | — | 查账本/止损/触发 |
+| T06 | 正式跑（A/B 穿插交替）与三结局对账 | `PENDING` | — | — | — | `dispatched==valid+infra+unreadable` |
+| T07 | 核判分与校准裁判（ sens/spec / 双序） | `PENDING` | — | — | — | — |
+| T08 | 查作弊与失真（金丝雀阳性自检） | `PENDING` | — | — | — | — |
+| T09 | 读轨迹（完整性+双比例+引用逐字 `grep`） | `PENDING` | — | — | — | — |
+| T10 | 因果验证（甲对甲底噪 / 分叉+安慰剂） | `PENDING` | — | — | — | — |
+| T11 | 9 节防报喜报告与独立盲审验收 | `PENDING` | — | — | `REPORT.md` | 第 5/6/8 栏禁空 |
+| T12 | 收尾沉淀（回归题/经验卡/退役记录） | `PENDING` | — | — | `EXPERIENCE_CARD.md` | — |
+
+---
+
+## 二、正在运行的任务与产出增长看门狗
+
+- **作业 ID**：`{{JOB_ID}}`
+- **平常用时估算**：`{{EXPECTED_RUNTIME}}`  |  **2 倍现场检查时刻**：`{{DOUBLE_CHECK_AT_ISO}}`
+- **心跳 / 产出文件**：`{{HEARTBEAT_PATH}}`
+- **最近一次产出增长**：`{{LAST_OUTPUT_DELTA}}`（连续无增长阈值：`{{STALL_MINUTES}}` 分钟）
+- **当前服务健康简报**：`返回模型名种数={{ACTUAL_MODEL_COUNT}}` · `infra_error={{INFRA_ERR}}` · `unreadable={{UNREADABLE}}` · `stop_reason==length={{LENGTH_STOP_PCT}}%`
+
+---
+
+## 三、红线与不许做的事（防止压缩或换会话遗忘）
+
+1. **预算硬上限**：超出 `${{BUDGET_CAP_USD}}` 立即 `cancel`，沉默不算同意。
+2. **禁止修改已锁死文件**：`EXPERIMENT_CARD.md`、题集快照、判分脚本与分析脚本哈希锁定；任何变更须另开版本并保留旧版结果。
+3. **禁止私下剔题 / 放行“判不了”**：仅明确达标才返回退出码 `0`。
+4. **项目专属补充禁令**：`{{PROJECT_SPECIFIC_CONSTRAINTS}}`（谁定：`{{SET_BY}}`｜日期：`{{SET_DATE}}`｜过期日：`{{EXPIRES_ON}}`）
+
+---
+
+## 四、当前卡点、待人拍板项与下一步
+
+- **卡住没**：`{{IS_BLOCKED}}`（如卡住，写明等哪个决定卡 ID 或故障原因）
+- **待人类确认**：`{{PENDING_DECISION_CARD_IDS}}`
+- **下一步唯一动作**：`{{NEXT_SINGLE_ACTION}}`
+- **相关文件索引**：`EXPERIMENT_CARD.md` · `DECISION_CARDS.md` · `HANDOFF.md` · `REPORT.md`

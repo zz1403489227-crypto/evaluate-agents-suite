@@ -1,0 +1,68 @@
+# 历史改名、合并与删除转向牌账本（redirects.yaml）
+# ------------------------------------------------------------------
+# 设计依据（P-78 / 第 17 章）：
+# 任何公开或团队内使用的 Skill、分册、专题包、模板或脚本在改名、合并、删除时，
+# 严禁直接抹去旧名（历史教训：某工具包合并删掉 22 个旧名致全部安装和文档链接断裂）。
+# 必须在此文件登记转向映射，供 ../scripts/lint_gate.py --self-check 自动校验：
+#   1. 每条记录的 new_target 相对于 skill 根目录（skills/evaluate-agents/）必须真实存在；
+#   2. 不允许出现循环重定向（A -> B -> A）或悬空多跳未收敛目标；
+#   3. 对应 skill 的 frontmatter name 必须与其所在目录名完全一致；
+#   4. 任何被删减/更名的文件需保留 deprecated_in_version 与 evidence_ref（关联变更日志）。
+
+schema_version: "1.0"
+last_updated: "2026-12-26"
+skill_root_name: "evaluate-agents"
+
+# 允许的转向动作枚举
+allowed_actions:
+  - renamed       # 单文件或 skill 更名
+  - merged        # 多份合并为单一目标（可附加 section_anchor）
+  - split         # 单份拆分为多份（new_target 指向推荐入口或索引）
+  - removed       # 已彻底退役（必须提供 replacement_note 说明替代方式或退役理由）
+
+# 校验策略（由 lint_gate.py 读取）
+validation_rules:
+  require_target_exists: true
+  forbid_redirect_cycles: true
+  forbid_cross_skill_relative_refs: true
+  require_semver_tag: true
+  require_approval_owner: true
+  max_hop_count: 1
+
+# 当前活跃转向牌列表（v1.0.0 初始发布为空，历史更名后在此追加）
+redirects: []
+
+# --- 条目格式示例（仅作注释模板，勿直接取消注释除非真实发生迁移） ---
+# redirects:
+#   - old_name: "playbooks/04-design-and-power.md"
+#     new_target: "playbooks/04-experiment-design.md"
+#     section_anchor: null
+#     action: "renamed"
+#     deprecated_in_version: "1.1.0"
+#     remove_after: "2.0.0"
+#     owner: "eval-team-lead"
+#     reason: "统一阶段手册命名，与 SKILL.md 路由表对齐"
+#     evidence_ref: "CHANGELOG.md#1.1.0"
+#     replacement_note: null
+#
+#   - old_name: "packs/compaction-notes.md"
+#     new_target: "packs/components-compaction.md"
+#     section_anchor: "#3-已定规则卡rules"
+#     action: "merged"
+#     deprecated_in_version: "1.2.0"
+#     remove_after: "2.0.0"
+#     owner: "eval-team-lead"
+#     reason: "消除同一规则多处维护，收敛至五段式专题包"
+#     evidence_ref: "DECISIONS_LOG.jsonl#DEC-014"
+#     replacement_note: null
+#
+#   - old_name: "adapters/adapter-legacy-vivaria.md"
+#     new_target: "adapters/adapter-harbor-inspect.md"
+#     section_anchor: null
+#     action: "removed"
+#     deprecated_in_version: "1.3.0"
+#     remove_after: "2.0.0"
+#     owner: "eval-team-lead"
+#     reason: "上游仓库已于 2026-10 归档退役，迁移至 Inspect AI"
+#     evidence_ref: "registries/toolstack-2026Q4.yaml#metr-vivaria"
+#     replacement_note: "请改用 Inspect AI 适配器，历史实验仅作只读参考"

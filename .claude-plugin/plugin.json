@@ -1,0 +1,8 @@
+{
+  "name": "evaluate-agents-suite",
+  "version": "1.0.0",
+  "description": "Professional Agent Evaluation Engineering Skill Suite (pstack-style router + playbooks + domain packs + deterministic statistical & audit gates).",
+  "skills": [
+    "../skills/evaluate-agents"
+  ]
+}

@@ -1,0 +1,123 @@
+# 预登记实验卡（EXPERIMENT_CARD.md）
+
+> **锁死铁律**：没有提交本卡，不得发起正式运行。本卡与锁死的分析脚本的 `git commit` 时间戳**必须严格早于第一条正式运行日志时间戳**。看结果后产生的任何修改，必须另起探索版本并保留原版计划与结果照报。
+
+- **实验编号**：`{{EXP_ID}}`
+- **评测级别**：`[ ] 日常迭代快筛（仅对内）`  |  `[ ] 正式结论`
+- **预登记锁死时间（`preregistered_at`, UTC / ISO）**：`preregistered_at: {{PREREG_LOCKED_AT_ISO}}`
+- **预登记 Git Commit SHA**：`{{PREREG_COMMIT_SHA}}`
+- **分析脚本路径与 SHA256**：`{{ANALYSIS_SCRIPT_PATH}}` / `{{ANALYSIS_SCRIPT_SHA256}}`
+- **状态**：`DRAFT` | `LOCKED` | `RUNNING` | `SUPERSEDED` | `CLOSED`
+
+---
+
+## 1. 一句话问题、决策类型与改判条件
+
+- **回答的问题类型**（单选）：`[ ] 仅就这套固定题谁好` | `[ ] 在这类活上谁好（按题/仓库）` | `[ ] harness 通用优劣（跨≥2模型）` | `[ ] 模型优劣（多 harness）`
+- **决定类型（见 01 手册 §3.1 十二类）**：`{{DECISION_TYPE}}`
+- **五句话拆解**：
+  1. 给谁用、什么场景：`{{SCENARIO}}`
+  2. 两边只差什么（唯一核心变量）：`{{SINGLE_VARIABLE_DIFF}}`
+  3. 看什么结果（1 个主指标 + 最多 2–3 护栏）：`{{METRICS_SUMMARY}}`
+  4. 中途出事怎么算（超时/步数耗尽/报错/溢出/拒答）：`{{INTERCURRENT_SUMMARY}}`
+  5. 什么结果会改变决定（采用条件与回滚成本）：`{{ADOPTION_RULE_AND_REVERSIBILITY}}`
+- **你现在猜会是哪个（防事后马后炮）**：`{{PRIOR_EXPECTATION}}`
+- **量不了但对用户有别的作用的东西**：`{{UNMEASURABLE_VALUE}}`
+
+---
+
+## 2. 被测对象对照与唯一 Diff
+
+- **旧版（Baseline / Control）Commit**：`{{OLD_COMMIT}}`
+- **新版（Candidate / Treatment）Commit**：`{{NEW_COMMIT}}`
+- **精确 Diff 摘要（若不止一处改动，须声明析因拆分计划或“未拆”）**：
+  ```text
+  {{EXACT_DIFF_OR_POINTER}}
+  ```
+- **模型对比声明**（如适用）：`[ ] 固定 harness 只换模型` | `[ ] 各配最佳 harness` | `[ ] 2×2 析因四格`
+
+---
+
+## 3. 服务身份证与完整运行条件（缺一项不开跑）
+
+| 字段 | 旧版（A） | 新版（B） | 是否严格一致 |
+| :--- | :--- | :--- | :--- |
+| 运行框架与版本 | `{{RUNNER_VER}}` | `{{RUNNER_VER}}` | `Y` |
+| Harness 名称与准确版本 | `{{HARNESS_A}}` | `{{HARNESS_B}}` | `{{EQ}}` |
+| 适配器名称 / 自定义改动 | `{{ADAPTER_A}}` | `{{ADAPTER_B}}` | `{{EQ}}` |
+| 供应商与 API 地址（禁中转站） | `{{PROVIDER_URL}}` | `{{PROVIDER_URL}}` | `Y` |
+| 请求模型名 / 预期返回模型名 | `{{MODEL_REQ_RET}}` | `{{MODEL_REQ_RET}}` | `{{EQ}}` |
+| 推理强度 / 采样参数 | `{{EFFORT_SAMPLING_A}}` | `{{EFFORT_SAMPLING_B}}` | `{{EQ}}` |
+| 上下文窗口 / 最大输出 / 压缩线 | `{{WINDOW_MAXOUT_COMPACT_A}}` | `{{WINDOW_MAXOUT_COMPACT_B}}` | `{{EQ}}` |
+| 镜像内容指纹（`@sha256:...` 禁 `latest`） | `{{IMAGE_SHA256}}` | `{{IMAGE_SHA256}}` | `Y` |
+| 容器 CPU / 内存保底与上限 / 架构 | `{{RESOURCES_ARCH}}` | `{{RESOURCES_ARCH}}` | `Y` |
+| 单题时限 / 步数上限 / 并发数 | `{{TIMEOUT_STEPS_CONC}}` | `{{TIMEOUT_STEPS_CONC}}` | `Y` |
+| 网络规则（默认断网+白名单）& 托管搜索开关 | `{{NETWORK_AND_SEARCH}}` | `{{NETWORK_AND_SEARCH}}` | `Y` |
+| 自部署附加（权重 commit/量化对象/引擎/模板哈希/解析器/GPU） | `{{SELF_HOSTED_META}}` | `{{SELF_HOSTED_META}}` | `{{EQ}}` |
+
+- **参数实际生效值核查**（尤其阈值类改动，贴算式与实测打印值）：`{{EFFECTIVE_PARAM_CHECK}}`
+- **旧轨迹触碰率 `f`（`<10%` 禁以总通过率为唯一主指标）**：`{{TRIGGER_RATE_F}}`
+
+---
+
+## 4. 题集版本、抽样、配对与随机化
+
+- **题集名称、语义化版本与内容校验码**：`{{SUITE_NAME}}` / `{{SUITE_VER}}` / `{{SUITE_CHECKSUM}}`
+- **来源数量检查（正式分高下组须 ≥2–3 套无子集关系）**：`{{SOURCE_SUITES}}`
+- **挑选规则与用途分层**（部件/分高下/回归/留出；**禁复用挑题数据作基线**）：`{{TASK_SELECTION_RULE}}`
+- **题数 `n` × 每题重复 `k` × 是否含 A/A 原样重跑**：`n={{N_TASKS}}`, `k={{K_REPEATS}}`, `A/A={{AA_INCLUDED}}`
+- **冻结时间戳（须早于首次正式运行）**：`{{SUITE_FROZEN_AT_ISO}}`
+- **随机种子与穿插顺序规则（打乱题序、A/B 交替）**：`seed={{SEED}}`, `{{INTERLEAVE_RULE}}`
+- **预登记分组切片（防抵消与辛普森悖论）**：`{{PREREG_GROUPS}}`
+
+---
+
+## 5. 指标体系、统计检验与伴随事件口径
+
+- **第一层：一票否决门槛（单独计数不进平均）**：`{{GATE_METRICS}}`（附 0–4 严重度定义）
+- **第二层：唯一主指标（口径卡已核）**：`{{PRIMARY_METRIC}}`
+- **第三层：护栏指标（最多 2–3 个，结论只写 没破/破了/看不出来）**：`{{GUARDRAIL_METRICS}}`
+- **统计单位与主检验**：`单位={{EVIDENCE_UNIT}}（题/仓库）` · `方法=逐题均值配对 t 区间 + 20,000 次符号翻转` · `多重校正={{MULTI_CORR}}`
+- **检验方向与界值（须由拍板人看数据前填写）**：`[ ] 优效` | `[ ] 非劣效（Δ = {{MARGIN_PP}} pp）` | `[ ] 等效（±{{MARGIN_PP}} pp）`
+- **本 harness 实测波动 `d`、估算 MDE 与把握度**：`d={{MEASURED_D}}` · `MDE={{EST_MDE_PP}} pp` · `同水平通过概率={{P_PASS_IF_EQUAL}}`（`<50%` 禁开跑）
+- **期中查看规则**（严禁“显著即停”；如设期中点，写明调整后阈值）：`{{INTERIM_LOOKS_RULE}}`
+- **伴随事件与重跑口径（双算法保留原始失败不覆盖）**：
+  - 超时 / 步数耗尽（交卷且对 vs 停下时代码对）：`{{TIMEOUT_STEP_RULE}}`
+  - 服务报错 / 429 / 宕机 / 建沙箱失败（允许重跑上限 `{{MAX_RETRIES}}`）：`{{INFRA_RULE}}`
+  - 判分器崩溃 / 奖励文件损坏（单列 `unreadable`，禁静默记 0）：`{{UNREADABLE_RULE}}`
+  - 上下文溢出 / 提前放弃 / 模型自拒答（是否双报）：`{{OVERFLOW_REFUSAL_RULE}}`
+  - 查实作弊 / 越权违规（记 0 分并排报原始分）：`{{CHEAT_RULE}}`
+- **合法剔除条件**：`{{LEGAL_EXCLUSION_RULE}}`
+
+---
+
+## 6. 事前预测、赢家诅咒防护与预算上限
+
+- **预计变好 / 变坏的题及原因**：`{{PREDICTED_MOVERS}}`
+- **此前已尝试的候选总数（`≥2` 必留独立确认题）**：`{{NUM_CANDIDATES_TRIED}}`
+- **独立留出确认集名称与历史已使用次数**：`{{HOLDOUT_NAME}}` / `已用 {{HOLDOUT_USES}} 次`
+- **价目表版本与日期（4 类 token 计价，子代理/裁判单列）**：`{{PRICING_TABLE_VER_DATE}}`
+- **预算上限（美元/算力）**：`${{BUDGET_CAP_USD}}`（估单次 `${{EST_PER_RUN}}` × 总次数 `{{TOTAL_RUNS}}`）
+
+---
+
+## 7. 八条停止条件（Stop Conditions — 强制逐项填写）
+
+> 任一触发即按规定动作停止，**禁止静默绕过或超支续跑**。
+
+1. **达标完成**：`{{STOP_GOAL_REACHED}}`（须引用验证命令具体输出，禁写“评测做完了”）
+2. **轮数上限**：最多 `{{STOP_MAX_ROUNDS}}` 轮 / 每题最多 `{{STOP_MAX_STEPS}}` 步
+3. **工时上限**：累计人工/代理投入不超过 `{{STOP_MAX_EFFORT}}`
+4. **墙钟时间上限**：单题 `{{STOP_TASK_WALLTIME}}` / 整批 `{{STOP_JOB_WALLTIME}}`
+5. **花费上限（硬熔断 `cancel`）**：总花费 `>= ${{BUDGET_CAP_USD}}`（含重试与子代理/裁判）
+6. **连续无进展 / 看门狗停滞**：连续 `{{STOP_NO_PROGRESS_MIN}}` 分钟有效产出增长为 0，或连续 `{{STOP_CONSEC_INVALID}}` / 最近 20 次中 `> 5` 次无效
+7. **人工打断**：收到人类 `STOP / CANCEL` 指令或停点表触发需人介入项
+8. **无假设可试 / 空改动**：参数实际生效值相同、触碰率 = 0、或预设候选均已耗尽
+
+---
+
+## 8. 预登记变更偏离附录（开跑后只增不改）
+
+| 日期 | 变更内容 | 发现于看结果前/后 | 批准人 | 是否另开探索版（保留原版） |
+| :--- | :--- | :--- | :--- | :--- |
+| — | *如无偏离填“无”* | — | — | — |

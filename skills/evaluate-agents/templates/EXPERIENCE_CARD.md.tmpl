@@ -1,0 +1,88 @@
+# 经验卡模板（EXPERIENCE_CARD.md）
+
+> **准入双门禁（起草前必过）**：  
+> 1. **反事实门**：不写这张卡，下次是否真会重犯或重查？  
+> 2. **新奇门（Model-Non-Obvious）**：开一个**没读过本 Skill 包的新会话**问同一问题，它若已经能准确说出，就**不收**（安全底线与团队显式约定除外）。  
+> **权限与防投毒**：运行中 agent 对正式 Skill 包**只有只读权**；**失败会话只能产出“此路不通”个案，严禁产出“可靠做法”**。每次实验收尾最多起草 3 张，无则写“无”。
+
+---
+
+## 经验卡（完整 12 字段）
+
+```yaml
+# 1. 编号（唯一，按领域或阶段前缀）
+id: "EXP-CARD-{{YYYYMMDD}}-{{SEQ}}"
+
+# 2. 一句话规则（固定句式：当 [条件] 时，要 [做法]，因为 [原因]）
+one_liner: "当 {{TRIGGER_CONDITION}} 时，要 {{REQUIRED_ACTION}}，因为 {{CAUSAL_MECHANISM}}。"
+
+# 3. 适用范围 与 不适用范围（写下临时限制条件，勿把单次权宜之计写成全局偏好）
+applies_when:
+  - "{{APPLIES_1}}"
+not_applicable_when:
+  - "{{NOT_APPLIES_1}}"
+
+# 4. 证据等级（严格按四档分级；“丁”禁写成“要这样做”，只能当线索！）
+#    甲：对照实验且在 >=2 个不同对象上成立
+#    乙：1 次对照实验，或 2 次独立观察
+#    丙：1 次观察但因果机制说得通
+#    丁：读到或听说（仅作线索）
+evidence_grade: "{{甲 | 乙 | 丙 | 丁}}"
+model_non_obvious: {{true | false}}  # 须附空白新会话对照验证记录
+
+# 5. 证据在哪（只放链接/路径/运行编号，严禁把大段原始轨迹和分数塞进 Skill 包！）
+evidence_links:
+  - "{{RUN_ID_OR_LOG_LINK_1}}"
+  - "{{NEW_SESSION_NOVELTY_CHECK_LINK}}"
+
+# 6. 独立出现次数（同一次实验里的 3 个现象只算 1 次！写清跨哪几个对象/题集）
+independent_occurrences:
+  count: {{INT}}
+  across_objects_or_suites:
+    - "{{OBJECT_OR_SUITE_1}}"
+    - "{{OBJECT_OR_SUITE_2}}"
+
+# 7. 找过的反例（包括“不照做也成功”的案例，用于从另一头放宽边界！）
+counterexamples_searched:
+  query_or_scope: "{{WHERE_I_LOOKED}}"
+  found: "{{COUNTEREXAMPLE_OR_NONE_WITH_SCOPE}}"
+
+# 8. 怎么查自己做到了（具体命令、程序断言或人工验收动作；优先自动脚本 > 必读规范 > 笔记）
+how_to_verify: "{{SCRIPT_CMD_OR_CHECKLIST_ACTION}}"
+
+# 9. 前提（真正起作用的前提：工具/版本/题集/关键假设；勿把注释版本号混入）
+assumptions_and_prereqs:
+  - "{{TOOL_VERSION_OR_ENV_ASSUMPTION}}"
+
+# 10. 退休条件（写下当天就要写死何时撤；严禁按“闲置天数”自动归档！安全红线标永不因未触发退休）
+retire_when:
+  - "{{RETIRE_CONDITION_E_G_PREREQ_CHANGED_OR_5X_NO_EFFECT}}"
+
+# 11. 生命周期状态（候选 -> 试用 -> 正式 -> 退休；正文直接删不建归档目录，历史留 git）
+status: "{{candidate | trial | active | retired}}"
+trial_usage_log:  # 试用区每次用到须记：用上没、帮上忙/没影响/帮倒忙
+  - date: "{{YYYY-MM-DD}}"
+    run_id: "{{RUN_ID}}"
+    used: {{true | false}}
+    effect: "{{helpful | no_effect | harmful}}"
+    note: "{{ONE_LINE_NOTE}}"
+
+# 12. 提出者、批准者、写下日期、上次复核日期（防无人认领的“祖训”）
+proposed_by: "{{PROPOSER_AGENT_OR_HUMAN}}"
+approved_by: "{{HUMAN_APPROVER_NAME}}"  # 人批四核：意思准吗/边界过宽窄吗/证据独立吗/反例真找过吗
+created_at: "{{YYYY-MM-DD}}"
+last_reviewed_at: "{{YYYY-MM-DD}}"
+```
+
+---
+
+## 升级与改动核对单（提交前自检）
+
+- [ ] 不含具体易变商用模型型号、当前分数流水账或机器路径（只写通用机制；具体适配归 `adapters/` 或 `registries/`）。
+- [ ] **升级梯子核查**：
+  - `candidate → trial`：过反事实门 + 新奇门 + 人批四核。
+  - `trial → active（专题正式）`：≥2 次独立用上 + 有帮助 + 找过反例。
+  - `active → 通用原则`：≥2 个专题成立 + 能改写为“总是/绝不” + 对照现状仍成立 + 适用范围大于单次事故。
+- [ ] **定点改与双向验证**：一次只动 1 条（禁“整体润色”），测 1 个目标情形 + ≥2 个不该受影响的情形。
+- [ ] **被拒/退回记录**：若本卡尝试改规则反而改坏，记入退回台账（含掉分幅度与原因）防日后重踩。
+- [ ] **若为题集剔除记录**：必填 7 类枚举之一（`饱和 / 答案泄漏 / 判分错误 / 描述与判分不符 / 环境坏了 / 与要测能力无关 / 拒答`）+ 判定标准 + 证据 + 日期 + **`发现于看结果前/后`**。

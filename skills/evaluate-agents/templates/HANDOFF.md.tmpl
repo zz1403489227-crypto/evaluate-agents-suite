@@ -1,0 +1,52 @@
+# 跨会话交接单（HANDOFF.md）
+
+> **接手指南**：接手者（新会话或新工程师）只读本文件 + `.eval-workspace/` 其余 5 份核心文件即可恢复全部上下文。**不重做已 `VERIFIED` 的工作**，但必须**对现场产物抽查 2–3 条继承说法**以防传递错误。
+> **写作禁令**：严禁把未核实的记忆或猜测写进“已核实的事实”栏；严禁把原始聊天记录粘贴进来充当交接。
+
+- **项目 / 实验编号**：`{{PROJECT_ID}} / {{EXP_ID}}`
+- **交接时间（ISO）**：`{{HANDOFF_AT_ISO}}`
+- **交出方会话/角色**：`{{FROM_SESSION_OR_ROLE}}`
+- **接收方角色**：`{{TO_ROLE}}`
+- **当前所处步骤**：`第 {{STEP_NUM}} / 10 步 — {{STEP_NAME}}`
+- **一键恢复阅读顺序**：`STATUS.md` → `EXPERIMENT_CARD.md` → `DECISION_CARDS.md` → 本文件 → `REPORT.md`（如有）
+
+---
+
+## 一、三问快答（换全新 agent 只读文件应能全答对）
+
+1. **现在在哪一步**：`{{CURRENT_STATE_ONE_LINE}}`
+2. **绝对不许做什么（含谁定/哪天/过期日）**：`{{FORBIDDEN_ACTIONS}}`
+3. **下一步唯一动作与验收标准**：`{{NEXT_ACTION_AND_ACCEPTANCE}}`
+
+---
+
+## 已核实的事实（必附文件路径与行号证据）
+
+> **准入硬规矩**：每一条都必须附带可打开、可 `grep` 核对的**绝对/相对文件路径与行号（或运行编号 + 命令输出摘要）**；缺证据的一律移入下一栏！
+
+| # | 已核实的客观事实 | 证据文件与行号 / 运行编号 | 核实命令或方式 | 核实时间 |
+| :--- | :--- | :--- | :--- | :--- |
+| F-01 | *示例：预登记实验卡 commit 早于首条正式运行日志* | `EXPERIMENT_CARD.md:L1-L15` / `runs/manifest.jsonl:L1` | `git log -1 --format=%cI EXPERIMENT_CARD.md` | `YYYY-MM-DD` |
+| F-02 | *示例：接口 8 项探针与运行账本核对通过* | `probes/endpoint_probe_2026-12-26.json:L1-L80` | `python3 scripts/endpoint_probe.py --audit-runs runs/ --strict` | `YYYY-MM-DD` |
+| F-03 | — | — | — | — |
+
+---
+
+## 仅推测/尚未核实的说法
+
+> **警示**：本栏内容**禁止直接当作事实写入报告或决策依据**！接手者在引用本栏任何一条前，必须先跑命令核实并迁入上一栏，或明确证伪后划除。
+
+| # | 待核实说法 / 初步怀疑 | 来源（对话口头 / 模型自述 / 局部抽样） | 为什么尚未核实 | 建议如何核实 |
+| :--- | :--- | :--- | :--- | :--- |
+| U-01 | *示例：怀疑第 12 题超时是上游依赖变慢导致* | *读到 2 条轨迹的初步印象* | *未对比同时段锚点题与旧版延迟分布* | *查 `service_health_diff` 表 TTFT P90 并抽查同题 A 组* |
+| U-02 | — | — | — | — |
+
+---
+
+## 四、已 `VERIFIED` 成果与在途现场清单
+
+- **已验收通过（勿重做）**：`{{VERIFIED_TASK_IDS_WITH_REVIEWER_IDS}}`
+- **已完成未验收（`DONE` 待盲审）**：`{{DONE_NOT_VERIFIED_TASK_IDS}}`
+- **后台在跑进程 / 云资源（防忘记关机烧钱）**：`{{ACTIVE_PROCESSES_AND_AUTO_SHUTDOWN}}`
+- **工作区未提交改动（`git status` 摘要）**：`{{GIT_STATUS_SUMMARY}}`
+- **未闭环的停点 / 人类待答决定卡**：`{{OPEN_BLOCKERS_AND_DECISION_CARDS}}`

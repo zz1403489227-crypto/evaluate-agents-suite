@@ -1,0 +1,10 @@
+{
+  "name": "evaluate-agents-suite",
+  "version": "1.0.0",
+  "specification": "1.1.0",
+  "description": "面向评测工程师的专业 Agent 评测工程包（借鉴 pstack 极简路由+分册架构）：覆盖实验定题、三层指标、审题七对照、MDE与配对分叉设计、环境与接口预检、判分校准与轨迹归因、反作弊封路、过关式结论及线上闭环。",
+  "license": "Apache-2.0",
+  "skills": [
+    "skills/evaluate-agents"
+  ]
+}

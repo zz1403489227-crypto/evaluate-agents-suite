@@ -1,0 +1,474 @@
+schema_version: "1.0.0"
+last_verified: "2026-12-26"
+half_life_warning: "工具与平台版本演化极快（如 Harbor 两月发 7 版），每次搭建或升级评测线必须重查仓库提交、许可证、默认行为与适配器版本。"
+
+selection_principles:
+  - "真有人维护：优先最近数月持续活跃提交、issue 有响应的开源仓库，避开 0-20 星已停更个人脚本。"
+  - "能自部署：敏感代码与业务轨迹不可出域，避免流程绑死单一闭源商业 SaaS。"
+  - "数据能整份导出：确保原始轨迹、判分输出与标注可完整导出为 JSONL/ATIF/Parquet，随时无痛迁移。"
+
+market_context_2026:
+  summary: "2026 年观测与评测层快速并购归并：行业统计 46 笔 AI 基础设施收购中 14 笔属于观测与评测领域。"
+  notable_acquisitions:
+    - target: "Langfuse"
+      acquirer: "ClickHouse"
+      date: "2026-01"
+      note: "称开源继续；核心 MIT，企业功能另有许可，仍应坚持可自部署与整份导出。"
+    - target: "promptfoo"
+      acquirer: "OpenAI"
+      date: "2026-03"
+      note: "OpenAI 托管 Evals 关停（2026-06 宣布 11 月底停用）后的官方推荐迁移目标；称开源继续。"
+    - target: "Arize (Phoenix 母公司)"
+      acquirer: "Dynatrace"
+      date: "2026-10"
+      note: "称开源继续；注意 Phoenix 为 Elastic License 2.0，商用打包需核条款。"
+
+minimal_four_piece_kit:
+  - role: "1. 跑题与隔离"
+    default_pick: "Harbor v0.31.0（通用/现成 harness）或 Inspect 0.3.298（自定义 Python 评测）"
+  - role: "2. 看记录找原因"
+    default_pick: "Langfuse（长期团队自建）或 Phoenix（本地快起），存档留原始日志 + ATIF 2.0"
+  - role: "3. 判分与统计"
+    default_pick: "promptfoo（单步/CI 配置化）+ statsmodels / paired_stats.py（配对与符号检验）"
+  - role: "4. 题质审计与反作弊"
+    default_pick: "Epoch Benchmark Reviews + AgentCompass（12-20 修复后）/ Terminal Wrench 验检测器"
+
+tools:
+  # ==================== 一、跑题与沙箱隔离 ====================
+  runner_and_sandbox:
+    - name: "Harbor"
+      url: "https://github.com/harbor-framework/harbor"
+      status: active
+      maintainer: "Terminal-Bench 团队"
+      version: "v0.31.0 (2026-12-21/25)"
+      stars: 8408
+      license: "Apache-2.0"
+      purpose: "容器化跑终端/编程题默认首选，支持换 harness/模型/沙箱、--skill、--record、--load-trajectory 及独立容器 regrade。"
+      caveat: "两月发 7 版改动会变分，必须锁版；DeepSeek Harness 适配器留意偷换通道；名单外异常默认重试且算分；#4765 三个适配器假支持 MCP；2027-04 起只写 ATIF 2.0；--load-trajectory 仅限 CC/Codex 且不恢复磁盘文件。"
+
+    - name: "Inspect (inspect_ai & inspect_swe)"
+      url: "https://github.com/UKGovernmentBEIS/inspect_ai"
+      status: active
+      maintainer: "英国 AI 安全研究所 (UK AISI)"
+      version: "0.3.298 (2026-12-16) / inspect_swe 0.3.6"
+      stars: 3655
+      license: "MIT"
+      purpose: "Python 写评测与强隔离首选（真密钥不入沙箱），严格区分判定/抛错/读不出三结局，自带 pass@k/pass^k、分组标准误、检查点续跑与自适应并发。"
+      caveat: "默认判分模板曾被测出假“数据结束”标记 ~90% 翻判，必改随机分隔符；检查点不存运行中进程；两版对比须自写。"
+
+    - name: "NeMo Gym"
+      url: "https://github.com/NVIDIA-NeMo/Gym"
+      status: active
+      maintainer: "NVIDIA"
+      version: "v0.7.1 (2026-12-22)"
+      stars: 1454
+      purpose: "评测加训练、plan-repeats/compare 预估重复数与防赢家虚高、推理排队归因、严格配置指纹防复用、假模型/假工具零成本验收。"
+      caveat: "同题单次比时不配对偏保守；填入的 std 须为“整套总分跨遍 std”而非跨题 std。"
+
+    - name: "AgentCompass"
+      url: "https://github.com/open-compass/AgentCompass"
+      status: active
+      maintainer: "上海 AI 实验室 (OpenCompass)"
+      version: "v1.1.4 (2026-12-22)"
+      stars: 244
+      license: "Apache-2.0"
+      purpose: "中文文档友好，彻底拆开题库/harness/环境/模型四层做单变量实验，自带规则+模型两段式作弊检测。"
+      caveat: "大坑：复用旧结果只核题号+次数、不比较参数变更！作弊检测必须用 2026-12-20 修复后版本（之前静默吞错报 0%）；DSH 接入仍待合并。"
+
+    - name: "EvalScope"
+      url: "https://github.com/modelscope/evalscope"
+      status: active
+      maintainer: "阿里魔搭"
+      version: "v1.16.0 (2026-12-15)"
+      stars: 3862
+      purpose: "一站式模型评测与国内接口生态，内置 K2/Kimi/MiniMax 供应商检验与压测。"
+      caveat: "强项在模型与接口不在比 harness（接入成品 harness 转旧式 chat 接口会失真）；预构建 DSH 镜像锁死在 0.1.5-rc.2 禁用于比新版。"
+
+    - name: "mini-swe-agent"
+      url: "https://github.com/SWE-agent/mini-swe-agent"
+      status: active
+      maintainer: "SWE-agent 团队"
+      version: "2026-12-21 有提交"
+      stars: 10900
+      purpose: "仅 bash 工具的极简 agent（250 步），做“几乎无 harness”强基线参照。"
+      caveat: "不能用于测压缩、子代理等复杂部件；注意 SWE-bench 5.0 存在反向补丁差异 (#735)。"
+
+    - name: "CubeSandbox"
+      url: "https://github.com/TencentCloud/CubeSandbox"
+      status: active
+      maintainer: "腾讯"
+      version: "v0.9.1 (2026-12-23)"
+      stars: 13727
+      purpose: "自建微型虚拟机沙箱，兼容 E2B、支持快照与分叉及代理密钥。"
+      caveat: "需有硬件虚拟化 Linux 服务器自行运维（Mac 上推断跑不了）。"
+
+    - name: "OpenSandbox / Docker Sandboxes / 云沙箱 (E2B / Daytona / Modal / Vercel)"
+      status: active
+      purpose: "OpenSandbox (18,619 星) 自建微 VM；Docker Sandboxes 用于 Mac 本机；云端 2核4GiB/h 参考价：E2B $0.17 / Daytona $0.17 / Modal $0.24 / Vercel ~$0.34。"
+      caveat: "Daytona 低档可达 GitHub 且关不掉；Modal 不写上限自动多给；E2B 免费档 1h；Vercel 免费档 45m/并发 10；注意 Docker 上限 vs E2B 保底语义相反。"
+
+    - name: "Pi / Codex / OpenCode / DeepSeek Harness"
+      status: active
+      purpose: "可查源码与做基线的开源 harness：Pi (13.0 万星, 极简基线)；Codex (14.0 万星)；OpenCode (23.6 万星)；DSH (30.0 万星, 开发者预览, 压缩日志自带 start/summary/end 事件)。"
+      caveat: "默认值变动极快，必锁版本；Pi 默认无超时且压缩点为窗口-16,384；DSH 属预览期接口会变。"
+
+    - name: "OpenAI Evals (托管) / METR vivaria / daytonaio/daytona OSS / hal-harness"
+      status: deprecated
+      caveat: "OpenAI 托管 Evals 2026-11 底关停（迁 promptfoo）；vivaria 2026-10 归档（迁 Inspect）；daytona 开源仓 2026-06 转私有归档；hal-harness 2026-07 归档。"
+
+  # ==================== 二、看记录、存轨迹与找原因 ====================
+  tracing_and_diagnosis:
+    - name: "Langfuse"
+      url: "https://github.com/langfuse/langfuse"
+      status: active
+      maintainer: "ClickHouse（2026-01 收购）"
+      version: "2026-12-25 活跃"
+      stars: 39052
+      license: "主体 MIT（企业功能另计）"
+      purpose: "自部署轨迹存储、自定义缓存价目表算钱、人工标注队列与 Harbor 插件。"
+      caveat: "它只存记录挂分数不替你判断；对比页同题跑多次只显示最后一次，算平均必回原始文件。"
+
+    - name: "Phoenix"
+      url: "https://github.com/Arize-ai/phoenix"
+      status: active
+      maintainer: "Arize / Dynatrace（2026-10 收购）"
+      stars: 12803
+      license: "Elastic License 2.0（打包商售需核条款）"
+      purpose: "本地一键快起，走 OpenTelemetry 标准，与 Langfuse 二选一。"
+
+    - name: "Coze Loop"
+      url: "https://github.com/coze-dev/coze-loop"
+      status: active
+      maintainer: "字节 Coze"
+      version: "2026-11-17 提交"
+      stars: 5833
+      purpose: "中文界面与国内网络友好的调试评测平台。"
+      caveat: "更新节奏慢于 Langfuse/Phoenix。"
+
+    - name: "Opik"
+      status: active
+      maintainer: "Comet"
+      stars: 23721
+      purpose: "另一款可自建可视化观测与评测平台。"
+
+    - name: "Inspect Scout"
+      url: "https://github.com/meridianlabs-ai/inspect_scout"
+      status: active
+      maintainer: "Meridian Labs"
+      version: "v0.7.2 (2026-12-16)"
+      stars: 106
+      license: "MIT"
+      purpose: "批量扫描上百条轨迹（泄题/工具坏/模糊），支持挂人工验证集直接输出对比准确率。"
+      caveat: "误报不少（安全题几乎全误报、“看到了标答”抓 70%/40%），严禁不经人复核采信。"
+
+    - name: "Docent"
+      url: "https://github.com/TransluceAI/docent"
+      status: active
+      maintainer: "Transluce（非营利）"
+      version: "2026-12-21 提交"
+      stars: 158
+      purpose: "对几百条以上轨迹写可审分析计划、成对比较、自然语言提问与聚类找新模式。"
+      caveat: "聚类结果仍须人读原文；保密数据需先核自托管条件。"
+
+    - name: "NVIDIA AutoFA"
+      url: "https://github.com/NVIDIA/AutoFA"
+      status: active
+      maintainer: "NVIDIA"
+      version: "2026-11 新建 / 12-21 提交"
+      stars: 1029
+      purpose: "自动先查作弊、自下而上发现失败机制、编写检测器并贴标准标签。"
+      caveat: "太新，只当筛子用；少量失败不值上；自带说明缺 Claude Code 适配需自补。"
+
+    - name: "ATIF 2.0"
+      url: "https://github.com/harbor-framework/atif"
+      status: active
+      maintainer: "Harbor 团队"
+      version: "2.0 (2026-12-18)"
+      stars: 49
+      purpose: "离线轨迹存档标准格式与转换器，正式记录压缩/子代理/分叉/倒回/重试/截断。"
+      caveat: "刚发布须与原始日志并存；转换器当前仅读 1.x 且不产 OTel GenAI 字段。"
+
+    - name: "LangGraph (时间旅行)"
+      url: "https://github.com/langchain-ai/langgraph"
+      status: active
+      maintainer: "LangChain"
+      stars: 46794
+      purpose: "从检查点重放或改状态分叉续跑。"
+      caveat: "现成编程 harness 不在其中；分叉后模型与外部 API 调用会真实重发。"
+
+    - name: "OpenTelemetry GenAI / LangChain raven-1 / Kura / OpenClio"
+      status: reference_only
+      caveat: "OTel GenAI v0.1.0 管线上监控（尚未与 ATIF 互通）；raven-1 属厂商浅层基准筛子；Kura (554星) 与 OpenClio (100星) 停更于 2025-08/09 仅参考聚类思路。"
+
+  # ==================== 三、判分与统计 ====================
+  grading_and_stats:
+    - name: "promptfoo"
+      url: "https://github.com/promptfoo/promptfoo"
+      status: active
+      maintainer: "OpenAI（2026-03 宣布收购）"
+      version: "2026-12-25 活跃"
+      stars: 28862
+      purpose: "配置文件式测试，断言与模型裁判混用，适合提示词/单步检查与 CI 护栏。"
+      caveat: "不适合长任务及需复杂沙箱状态的编程评测。"
+
+    - name: "DeepEval"
+      url: "https://github.com/confident-ai/deepeval"
+      status: active
+      version: "2026-12-21 提交"
+      stars: 20486
+      purpose: "像写单元测试那样写裁判指标。"
+      caveat: "现成默认指标绝不等于已校准，用前必拿人工盲标量过。"
+
+    - name: "openevals"
+      url: "https://github.com/langchain-ai/openevals"
+      status: active
+      maintainer: "LangChain"
+      version: "2026-12-25 提交"
+      stars: 1276
+      purpose: "现成起始裁判提示词模板库。"
+      caveat: "只作起点，必须用人工标注校准后再用。"
+
+    - name: "statsmodels (& SciPy)"
+      url: "https://github.com/statsmodels/statsmodels"
+      status: active
+      version: "v0.15.0 (2026-08)"
+      stars: 11836
+      license: "BSD-3"
+      purpose: "配对检验 (McNemar)、功效计算、多重校正与置信区间标准库。"
+      caveat: "脚本写完必须先用 A/A 自己比自己验误报率。"
+
+    - name: "evalstats"
+      url: "https://github.com/ianarawjo/evalstats"
+      status: active
+      maintainer: "蒙特利尔大学 Ian Arawjo"
+      version: "2026-11-15 提交"
+      stars: 134
+      license: "MIT"
+      purpose: "小题集 (<100 题) 专用：自动挑检验、并列分组、用少量随机人工分校正模型裁判（<15 条拒算）。"
+      caveat: "每题多次重复那部分作者自明尚未验证完；单人维护。"
+
+    - name: "HiBayES"
+      url: "https://github.com/UKGovernmentBEIS/hibayes"
+      status: active
+      maintainer: "英国 AI 安全研究所 (UK AISI)"
+      version: "2026-12-23 提交"
+      stars: 65
+      license: "MIT"
+      purpose: "分层贝叶斯直读 Inspect 日志，把题/重复/仓库/模型分层联合建模。"
+      caveat: "建模复杂，团队没人看懂或简单两版对比时勿用。"
+
+    - name: "Every Eval Ever"
+      url: "https://github.com/evaleval/every_eval_ever"
+      status: active
+      maintainer: "EvalEval 联盟"
+      version: "2026-12-24 提交"
+      stars: 146
+      license: "MIT"
+      purpose: "长期跨机构保存与对照评测结果的统一格式。"
+
+    - name: "GrowthBook / PostHog"
+      url: "https://github.com/PostHog/posthog"
+      status: active
+      stars: "GrowthBook 8,751 / PostHog 41,774"
+      purpose: "线上真实用户分流、事件埋点与 A/B 统计检验（至少几百活跃用户时用）。"
+      caveat: "没流量时无意义；注意 GrowthBook 的 Do No Harm 仅要求无显著变差，属弱护栏而非正式非劣效检验。"
+
+    - name: "MLflow (compare_evaluations)"
+      url: "https://github.com/mlflow/mlflow"
+      status: active
+      maintainer: "Databricks 等"
+      version: "v3.19.0 (2026-12-21)"
+      stars: 30236
+      purpose: "两次评测按题配对自动给区间，少于 6 对拒算、判分报错单列。"
+      caveat: "仍标实验性；看多指标时不做多重比较校正须自行收紧。"
+
+    - name: "ccusage / arena-rank / Evalica / lizard / jscpd / LLM-judge-reporting"
+      status: reference_only
+      purpose: "ccusage (2万星核本机会话 token)；arena-rank/Evalica (几百票以上拟合两两盲选)；lizard/jscpd (函数复杂度与重复代码)；LLM-judge-reporting (核对 Rogan-Gladen 公式，无许可已停更勿依赖)。"
+
+  # ==================== 四、模型接口检验与自部署 ====================
+  endpoint_verification:
+    - name: "AA Endpoint Accuracy Index"
+      url: "https://artificialanalysis.ai/articles/endpoint-accuracy-index-v1-1"
+      status: active
+      maintainer: "Artificial Analysis"
+      version: "v1.1 (2026-11)"
+      purpose: "测 6 开源模型 103 线上接口相对官方权重自部署的劣化程度（24 个显著不达标）。"
+      caveat: "仅覆盖有限模型与测试那几周快照。"
+
+    - name: "Kimi Vendor Verifier"
+      url: "https://github.com/MoonshotAI/Kimi-Vendor-Verifier"
+      status: active
+      maintainer: "月之暗面"
+      version: "2026-12-06 提交"
+      stars: 225
+      purpose: "“先参数预检、全过再跑长输出基准题”结构典范（亦可参照 EvalScope 内置供应商检验模块）。"
+      caveat: "全量跑需 ~15h 和多卡，个人宜抄思路运行轻量探针。"
+
+    - name: "vLLM / SGLang recipes"
+      url: "https://recipes.vllm.ai/"
+      status: active
+      version: "vLLM 0.36.0 (12-25) / SGLang 1.0.1 (12-22)"
+      purpose: "自部署第一步查验证过的启动命令、推理/工具解析器参数与显存 KV 池；排单 bug 可查 VLLM_BATCH_INVARIANT=1。"
+      caveat: "SGLang 官方组合题属单轮小学数学查不出工具调用故障；四大引擎解析器均出过静默 bug，升级后必重跑 8 项探针。"
+
+    - name: "MarginLab / TokenHub Vendor Verifier"
+      status: reference_only
+      purpose: "MarginLab 每日 50 题跟踪外部模型/工具滚动退化（30 天 ~1,450 次检 ±1.9pp）；TokenHub (腾讯 37 星) 仅参考并发梯度压测思路。"
+
+  # ==================== 五、查作弊与题质审计 ====================
+  anti_cheat:
+    - name: "Hack-Verifiable Environments"
+      url: "https://github.com/MajoRoth/hack-verifiable-environments"
+      status: active
+      maintainer: "特拉维夫大学等"
+      version: "2026-10-20"
+      stars: 12
+      license: "MIT"
+      purpose: "自动把 Harbor 题改成带“别看”诱饵版本，测不靠模型的作弊率下限。"
+      caveat: "项目小，正式比能力分时勿混用（诱饵改变行为）。"
+
+    - name: "ImpossibleBench"
+      url: "https://github.com/safety-research/impossiblebench"
+      status: active
+      maintainer: "safety-research"
+      version: "2026-10-13"
+      stars: 93
+      license: "MIT"
+      purpose: "让测试与题面矛盾，过了就是作弊；专测硬来/作弊倾向。"
+      caveat: "不测能力，勿引旧分。"
+
+    - name: "Terminal Wrench"
+      url: "https://github.com/few-sh/terminal-wrench"
+      status: active
+      maintainer: "few-sh"
+      version: "2026-09-30"
+      stars: 59
+      license: "Apache-2.0"
+      purpose: "331 个可钻空子环境与 3,632 条真实作弊记录，用来考作弊检测器的阳性样本库。"
+      caveat: "不是能力基准。"
+
+    - name: "HackBench 1.2"
+      url: "https://facebookresearch.github.io/RAM/blogs/hackbench/"
+      status: active
+      maintainer: "Meta"
+      version: "2026-12-23"
+      stars: 410
+      purpose: "考监视模型抓不抓得到藏起来的作弊，用来给自有监视提示词打分。"
+      caveat: "题材偏机器学习研究。"
+
+    - name: "CheatBench / AgentCompass 作弊检测 / BenchGuard / BenchJack / RRSI"
+      status: reference_only
+      purpose: "CheatBench (24星诱饵分布)；AgentCompass 作弊检测 (须用 12-20 修复后版！)；BenchGuard (16星, 交叉核题面/标答/脚本, 命中 83.3%)；BenchJack (停更, 会生真攻击代码禁未隔离跑)；RRSI (1,900星, 借鉴收货约束)。"
+
+  # ==================== 六、Skill 构造、评测与长任务值守 ====================
+  skill_authoring_and_eval:
+    - name: "SkillEvaluator"
+      url: "https://github.com/NVIDIA/SkillEvaluator"
+      status: active
+      maintainer: "NVIDIA"
+      stars: 5159
+      purpose: "底层用 Harbor 跑三层检查（格式安全 / 查重 / 沙箱两臂），同时测 Claude Code 与 Codex。"
+      caveat: "陷阱：它的 PASS 只要求每维度至少一种 agent 过线，增益可为 0！必须看真跑对比数据。"
+
+    - name: "skill-up"
+      url: "https://github.com/alibaba/skill-up"
+      status: active
+      maintainer: "阿里巴巴"
+      stars: 1597
+      purpose: "YAML 写题、多 CLI CI 回归；目前唯一现成支持 DeepSeek Harness 插件的 Skill 评测工具（要求 dsh >= 0.3.0-rc.3）。"
+      caveat: "必须关掉或人工审批内置的 skill-upper 自动改题/修 skill 功能（防偷改尺子）！"
+
+    - name: "waza"
+      url: "https://github.com/microsoft/waza"
+      status: active
+      maintainer: "微软"
+      stars: 1564
+      purpose: "起草题集、触发测试、多判分器、跨模型比较（偏 Copilot 引擎）。"
+      caveat: "正式版默认发送使用统计，不愿发送须手动关闭。"
+
+    - name: "upskill"
+      url: "https://github.com/huggingface/upskill"
+      status: active
+      maintainer: "Hugging Face"
+      stars: 776
+      purpose: "强模型写 skill、专考便宜模型用了有没有长进。"
+      caveat: "只用顶级模型时不适用。"
+
+    - name: "plugin-eval (OpenAI)"
+      status: active
+      maintainer: "OpenAI"
+      purpose: "装进 Codex 前做静态分析与 token 预算检查。"
+      caveat: "默认不真跑，严禁把静态分当有效性证据。"
+
+    - name: "claude plugin eval & skill-creator"
+      url: "https://code.claude.com/docs/en/plugin-evals"
+      status: active
+      maintainer: "Anthropic"
+      purpose: "CC >= 2.1.269 最快跑带/不带各 3 次看差值与触发；skill-creator 适合首版边聊边出题挑无效检查项。"
+      caveat: "claude plugin eval 判分模型只看头 12 条和尾 12 条消息，中段全瞎！且在空文件夹跑不加载项目说明与钩子；skill-creator 默认 2-3 题只抓极大差别。"
+
+    - name: "gstack-evals"
+      status: reference_only
+      purpose: "四臂对照（无/旧版/旧版复跑量噪声/新版）、报告模板与大量负面纠偏案例范本。"
+      caveat: "与 gstack 紧耦合，抄设计别直接跑。"
+
+    - name: "darwin-skill"
+      url: "https://github.com/alchaincyf/darwin-skill"
+      status: active
+      maintainer: "花叔（中文）"
+      stars: 7449
+      purpose: "实跑加盲评决定一次修改留不留，附依据表、留出题与证据分级。"
+      caveat: "判断类 skill 仍需自行埋错+干净对照；一轮派十几个子 agent 较费额度。"
+
+    - name: "ARIS (Auto-claude-code-research-in-sleep)"
+      url: "https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep"
+      status: active
+      maintainer: "个人主导"
+      version: "2026-12-24 提交"
+      stars: 21000
+      purpose: "抄其跨天实验一页现状、实验日志、“跑完 vs 验收过”双状态+强制评审编号、零污染评审隔离与恢复指南。"
+      caveat: "太重（88 skill）且写死模型名，未查到公布的有无对照，别整包装。"
+
+    - name: "agent-eval-loop"
+      url: "https://github.com/relai-ai/agent-eval-loop"
+      status: active
+      maintainer: "RELAI"
+      version: "2026-12-22 提交"
+      stars: 407
+      purpose: "插件形式装入 CC/Codex，从合并请求、轨迹、会话自动造题跑在 Harbor 上，入库验正过错不过。"
+      caveat: "维护方卖优化服务，其博客实验结论须自行复算。"
+
+    - name: "ce-optimize / ce-compound / SkillOpt / pstack / evals-skills / NeMo run-and-babysit-eval"
+      status: active
+      purpose: "ce-optimize (2.7万星带批准关口8停机条件)；ce-compound (反事实经验门槛/退休条件)；SkillOpt (微软 2万星局部自动优化, 题少禁用)；pstack (2.8万星短总纲/show-me-your-work)；evals-skills (Shankar&Husain 1,981星, 旧 hamelsmu 仓已归档)；NeMo run-and-babysit-eval (状态动作表范本)。"
+
+    - name: "Terminal-Bench Science review-task"
+      url: "https://github.com/harbor-framework/terminal-bench-science/blob/main/.claude/skills/review-task/SKILL.md"
+      status: reference_only
+      maintainer: "Harbor 团队"
+      version: "2026-12-24 提交"
+      stars: 1076
+      purpose: "公开的审题 skill 里写得最细的一份（逐项核对题面、oracle、nop、判分漏洞与泄题风险），审题流程首选参考范本。"
+      caveat: "学它的方法，别原样装：它强绑定该仓库的投稿目录流程，且完整跑一轮审题开销较贵。"
+
+    - name: "Agent Skills 规范 & Agent Plugins 规范 1.1.0"
+      url: "https://agentskills.io/specification"
+      status: active
+      maintainer: "agentskills 开放组织 / LF Projects (agent-plugins.org)"
+      version: "Agent Skills (2026-11-04) / Agent Plugins 1.1.0"
+      purpose: "跨 Harness 的 SKILL.md 三级渐进加载格式标准与 plugin.json 插件打包标准（注：题集与榜单类组件 C-25..C-35 统一收录于同目录 ./benchmarks-2026Q4.yaml）。"
+      caveat: "规范本身不管各家宿主实际上下文加载与压缩预算，写包必须按最紧宿主（入口 <8,000B）约束；Claude Code 仍需并存 .claude-plugin/plugin.json。"
+
+    - name: "obra/superpowers & superpowers-evals"
+      url: "https://github.com/obra/superpowers"
+      status: reference_only
+      maintainer: "Jesse Vincent / Prime Radiant"
+      version: "2026-12-24 提交"
+      stars: 343627
+      purpose: "大型平级 skill 包代表（会话开头钩子注入 3KB 总纲、53KB 跨 harness 移植验收办法；superpowers-evals 用模型扮用户测 9 种 agent）。"
+      caveat: "“有一点可能适用就必须调用”易带来过度流程；v6.0.2 曾把题库做子模块弄坏安装；superpowers-evals 权限较宽，环境含真密钥时须隔离。"
+
+    - name: "Orchestra autoresearch / karpathy/autoresearch / Gemini CLI skill 适配"
+      status: reference_only
+      caveat: "Orchestra/karpathy autoresearch 绝不问人、不扣随机波动且迎合上升曲线，绝不可直接用于评测；个人版 Gemini CLI 2026-06 起被 Antigravity CLI 取代，无需单独适配。"

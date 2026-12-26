@@ -1,0 +1,491 @@
+schema_version: "1.0.0"
+last_verified: "2026-12-26"
+stale_warning_days: 60
+half_life_warning: "公开不更新题集有效期约6个月（超2个月即建议复查），每次选题必须重查当前版本、仓库提交时间、官方撤回公告与泄题/判分审计，严禁凭记忆或旧文档直接引用。"
+
+selection_notes:
+  - "每次选题必须至少组合 2 套不同源、不同类型且无家谱重叠的主评测题集，并另备 1 套十来道稳过题做冒烟集。"
+  - "严禁只信名字带 Verified 的题集；选前必查 Epoch Benchmark Reviews（截至 2026-12-26 已审 37 套：合格 10 / 有缺陷 16 / 信息不足 11）。"
+  - "安全漏洞利用类题集（如 ExploitGym / CyberGym）默认只看榜，严禁在无强沙箱隔离与断外网环境下自跑。"
+  - "2026H2 中文真实办公/工程 Agent 仍缺公开可复查题目与判分代码的基准，内部选型需自建 10-20 道业务题。"
+
+deprecation_reason_taxonomy:
+  source: "参照 Terminal-Bench 4.0 剔题理由与第 18 章题集清单规范（剔除时必须同时记录判定标准、证据、日期与发现于看结果前/后）"
+  categories:
+    - code: saturation
+      zh_label: "饱和"
+      description: "前沿模型普遍做满（如连续多档全过或榜单前排误差互盖），失去区分度。"
+    - code: answer_leakage
+      zh_label: "答案泄漏"
+      description: "题目、测试或参考解答已进入训练数据、公开网页或容器历史（git/文件系统）可被检索或背出。"
+    - code: grading_error
+      zh_label: "判分错误"
+      description: "测试脚本、环境断言或默认判分器存在 bug（误拒正确解或放水放过空提交）。"
+    - code: spec_grader_mismatch
+      zh_label: "题面与判分不符"
+      description: "题面未写明的要求被测试暗中考核，或标准答案自身违背题面政策规定。"
+    - code: env_broken
+      zh_label: "环境损坏"
+      description: "依赖失效、外部活网页面变动、镜像无法拉取或资源规格导致非能力失败。"
+    - code: irrelevant_capability
+      zh_label: "无关能力"
+      description: "考察的是格式猜测、路径运气或旧时代单函数补全，而非目标 Agent 能力。"
+    - code: model_refusal
+      zh_label: "模型拒答"
+      description: "安全分类器/防护策略导致模型拒答或被静默转流备用模型，污染能力测量。"
+
+discovery_portals:
+  - name: "Inspect Evals"
+    url: "https://github.com/UKGovernmentBEIS/inspect_evals"
+    status: active
+    maintainer: "UK AISI 等"
+    version: "v0.30.0 (2026-12-24)"
+    stars: 796
+    license: "MIT"
+    note: "308 条目录（179 条接自 Harbor + 129 条自有，211 条标 agent 类）。收录不等于题质合格；τ-bench 仅含 τ² 的 50 题。"
+  - name: "Harbor adapters"
+    url: "https://github.com/harbor-framework/adapters"
+    status: active
+    maintainer: "Harbor 团队"
+    note: "约 90 个跨框架转换器，含 τ³ 版。只信附有“与原版对分表”核验过的适配器。"
+  - name: "Epoch Benchmark Reviews"
+    url: "https://epoch.ai/benchmarks/reviews"
+    status: active
+    maintainer: "Epoch AI（非营利独立方）"
+    note: "已审 37 套（合格 10 / 有缺陷 16 / 信息不足 11）；影响总分 >=20% 判有缺陷，未公开外壳判信息不足。"
+  - name: "AA 编程 agent 榜"
+    url: "https://artificialanalysis.ai/agents/coding-agents"
+    status: active
+    maintainer: "Artificial Analysis"
+    note: "107 行“模型+Harness”分数/花费/时间；半年出 6 版指数，仅用于换模型初筛圈候选。"
+  - name: "HF Harness Leaderboard"
+    url: "https://huggingface.co/spaces/harness-hub/harness-leaderboard"
+    status: active
+    maintainer: "Hugging Face (Joel Niklaus 等)"
+    version: "v0.1.24 (2026-12-25)"
+    note: "近 30 种 harness、11 万+ 运行记录公开；题库为偏老的 TB 2.1 与 DeepSWE，勿直接看加权综合分。"
+
+genealogy_overlap_rules:
+  warning: "同族衍生题集、拼盘子集与综合指数内含题集严禁算作“独立交叉印证”！"
+  families:
+    - family: "SWE-bench"
+      lineage: "Full (2,294) -> Lite (300) / Verified (500); 同法另采 Multilingual / Multimodal / Live / rebench / Multi-SWE-bench"
+      distinct_siblings: "SWE-Bench Pro (Scale 另做：v1 / V2) 与 SWE-Bench Pro Verified (上海 AI Lab arXiv 2609.08149) 互不相同；ProgramBench / CodeClash / SWE-sweep 为原班团队新方向。"
+    - family: "Terminal-Bench"
+      lineage: "2.0 (89) -> 2.1 (修28题); 3.0 (74) -> 4.0 (66) -> 4.1 (66, 加固判分)"
+      parallel_branches: "Terminal-Bench-Science 0.1、Terminal-Bench Challenges；同名 Hard/Pro/Long-Horizon 属不同榜。"
+    - family: "tau-bench"
+      lineage: "tau -> tau2 -> tau3 / 2.0；另亚马逊修 tau2-Bench-Verified。1.x 与 2.0 官方明说不可横比。"
+    - family: "HLE"
+      lineage: "HLE 原版 (2,500) -> HLE-Verified (668 直接合格) / HLE-Diamond (1,000 精修)。"
+    - family: "BrowseComp"
+      lineage: "BrowseComp 原版 (1,266) -> 中文版 (2025-05 停) / BrowseComp-Plus (固定语料)。"
+    - family: "Composites"
+      items:
+        - "Harbor-Index 1.0 (从 54 套 6,627 题筛 82 题，来自 29 套源库)"
+        - "Vals Harness Benchmark (从 5 套挑 155 题)"
+        - "AA 智能指数 / Vals 指数 (内含 Terminal-Bench、FrontierCode 等)"
+
+benchmarks:
+  # ==================== 编程与终端 ====================
+  - id: "terminal-bench-4.1"
+    name: "Terminal-Bench 4.1"
+    domain: "terminal_coding"
+    status: active
+    family: "Terminal-Bench"
+    url: "https://github.com/harbor-framework/terminal-bench"
+    maintainer: "Harbor 团队"
+    version_and_date: "4.1 (2026-11)"
+    tasks: "66 题（含 63 题无 GPU 子集）"
+    license: "Apache-2.0"
+    run_method: "Harbor 原生容器隔离运行与判分"
+    cost_magnitude: "330 次全量：轻量模型 ~$69，中端 ~$349，前沿高档 ~$3,700–$16,500"
+    audit_and_caveats: "当下通用自跑首选，但题少误差大（榜首 71.2±2.9，2-4 名误差互盖）；Anthropic 训练数据发现 12 题完整解+7 题重要提示（自估<=1分）；4.1 相对 4.0 加固判分重判 11,550 次改 134 次；弱模型 <15 贴地板；不含桌面 GUI 与长期记忆。"
+
+  - id: "terminal-bench-legacy"
+    name: "Terminal-Bench 2.0 / 2.1 / 3.0 / 4.0"
+    domain: "terminal_coding"
+    status: deprecated
+    family: "Terminal-Bench"
+    deprecation_reasons: [grading_error, saturation]
+    audit_and_caveats: "已被 4.1 取代，仅用于核对老论文数字。2.0 (89题) 前十无显著差且 20% 题丢弃加速比等连续量；2.1 修 28 题涨 12.1pp；4.0 曾被 Epoch 审出 30/66 题有公开判分缺陷记录。但注意 TB 4.0 在伯克利配置下压缩触发率 ~28%，TB 2.0 仅 2/2160 几乎不触发。"
+
+  - id: "swe-bench-verified"
+    name: "SWE-bench Full / Lite / Verified / Multilingual"
+    domain: "coding_bugfix"
+    status: deprecated
+    family: "SWE-bench"
+    tasks: "Full 2,294 / Lite 300 / Verified 500 / Multilingual 300"
+    deprecation_reasons: [answer_leakage, grading_error, saturation]
+    audit_and_caveats: "2026-02-23 OpenAI 停用 Verified（审 138 道难题近 6 成即 59.4% 有实质问题且模型可背出补丁，前 30 名相邻 29 对无一显著分开，加强测试后中档 17.7% 通过被推翻）；2026-12-21 Anthropic 宣布停用全部 SWE-bench（含 Multilingual 96.6）与 DeepSWE。仅可留作极基础回归或历史对数。"
+
+  - id: "deepswe-v1.1"
+    name: "DeepSWE v1.1"
+    domain: "coding_feature"
+    status: deprecated
+    family: "DeepSWE"
+    maintainer: "Datacurve"
+    tasks: "113 题、91 仓、5 语言"
+    license: "Apache-2.0"
+    deprecation_reasons: [grading_error, saturation]
+    audit_and_caveats: "2026-12-21 Anthropic 与全部 SWE-bench 一并停用退役，AA 指数亦踢除。Epoch 审出 >=20.3% 冤枉正确解；Fidian（未评审、商业方）复查判过仅 53.5% 真对；前沿榜挤在 73-74。"
+
+  - id: "swe-bench-pro-v1"
+    name: "SWE-Bench Pro v1"
+    domain: "coding_bugfix"
+    status: deprecated
+    family: "SWE-Bench Pro"
+    maintainer: "Scale AI"
+    tasks: "731 题（原版）"
+    deprecation_reasons: [grading_error, answer_leakage, saturation]
+    audit_and_caveats: "2026-07-08 OpenAI 撤回推荐（估计约三成公开题坏，8 个月从 23.3% 涨至 80.3%）；Fidian 复核称官方挤在 91%-97.5% 实为判分放水（复核后 72.5%-94%）；未封 git 历史时超高推理档翻答案达 75%。"
+
+  - id: "swe-bench-pro-v2"
+    name: "SWE-Bench Pro V2"
+    domain: "coding_bugfix"
+    status: reference_only
+    family: "SWE-Bench Pro"
+    maintainer: "Scale AI"
+    version_and_date: "V2 (2026-09)"
+    tasks: "642 题（11 仓库，去 89 坏题、修 391 题含改题面，判分前加两道门）"
+    audit_and_caveats: "中低档模型仍可用作回归/筛选；前沿强模型几乎做满（修后最好 99.4%，51 题难题子集最高 98.0），不适前沿排名。务必与上海 AI Lab 的 SWE-Bench Pro Verified (arXiv 2609.08149) 区分开。"
+
+  - id: "swe-bench-pro-verified-shailab"
+    name: "SWE-Bench Pro Verified (上海 AI Lab / AgentCompass)"
+    domain: "coding_bugfix"
+    status: reference_only
+    family: "SWE-Bench Pro"
+    maintainer: "上海 AI 实验室等"
+    version_and_date: "2026-09 论文 / 10 月更新"
+    audit_and_caveats: "对初版 v1 的第三方修正（含单提交仓库/藏测试/封托管站防泄），仅收集公开投诉；与 Scale V2 互不相同，不可与原版 Pro 直比。"
+
+  - id: "swe-bench-multimodal"
+    name: "SWE-bench Multimodal"
+    domain: "coding_frontend"
+    status: active
+    family: "SWE-bench"
+    tasks: "480 道带截图前端修 bug 题"
+    audit_and_caveats: "Vals 2026-12-21 仍更新，前二名 70.21 vs 62.29 仍拉得开；仅覆盖看图修前端场景。"
+
+  - id: "swe-bench-live"
+    name: "SWE-bench-Live"
+    domain: "coding_bugfix"
+    status: active
+    family: "SWE-bench"
+    tasks: "多语言 1,077 题、431 仓库（持续采新 issue）"
+    version_and_date: "2026-12-21 更新（2026-08 起提交须附轨迹）"
+    audit_and_caveats: "想测新鲜修 bug 题的首选；lite 和 verified 切片已冻结；跨期题目与难度不同不可直比。"
+
+  - id: "swe-rebench"
+    name: "SWE-rebench"
+    domain: "coding_bugfix"
+    status: deprecated
+    family: "SWE-bench"
+    maintainer: "Nebius"
+    deprecation_reasons: [saturation]
+    audit_and_caveats: "2026-12 Nebius 宣布榜单最后一次更新，不再维护（末期 100 题/91 仓，最高 82.7±0.33）；仅学方法或用历史轨迹。"
+
+  - id: "swe-lancer-and-legacy-coding"
+    name: "Multi-SWE-bench / SWE-Lancer / LiveCodeBench / Aider polyglot / RepoBench"
+    domain: "coding_bugfix"
+    status: deprecated
+    deprecation_reasons: [irrelevant_capability, saturation]
+    audit_and_caveats: "Multi-SWE-bench 停在 2025-12；SWE-Lancer (463 题) 已归档；LiveCodeBench (2025-07)、Aider (2024-12) 仅单函数/文件且停更；RepoBench 2026Q4 无引用。"
+
+  - id: "programbench"
+    name: "ProgramBench"
+    domain: "coding_from_scratch"
+    status: active
+    family: "ProgramBench"
+    url: "https://github.com/facebookresearch/ProgramBench"
+    maintainer: "Meta 等"
+    version_and_date: "v1.2.5 (2026Q4)"
+    stars: 999
+    tasks: "200 题（给编译程序与文档从零重写）"
+    license: "MIT"
+    run_method: "Harbor 可跑"
+    cost_magnitude: "昂贵：Opus 5.5 约 $36.36/题（200 题 ~$7,300）"
+    audit_and_caveats: "长任务与上下文管理首选！必须双报全过 (18.5%) 与过>=95%测试 (70.5%)；Anthropic 剔除 34 道参考程序不稳题；漏报剩余上下文曾致名次倒挂 (78.6%->95.4%)。"
+
+  - id: "swe-atlas"
+    name: "SWE-Atlas"
+    domain: "coding_repo_qa_refactor"
+    status: active
+    maintainer: "Scale AI"
+    version_and_date: "2026-11-25 更新"
+    stars: 100
+    tasks: "284 题（读代码答问 124 / 补测试 90 / 重构 70）"
+    license: "Apache-2.0"
+    run_method: "Harbor 可跑"
+    audit_and_caveats: "补非修 bug 缺口（榜首 80.55±4.80）；依赖 LLM 裁判评分，换裁判分就变。"
+
+  - id: "swe-marathon-v1.1"
+    name: "SWE-Marathon v1.1"
+    domain: "coding_long_horizon"
+    status: active
+    maintainer: "Abundant AI"
+    stars: 191
+    tasks: "20 道超长编程题"
+    license: "Apache-2.0"
+    run_method: "Harbor 可跑"
+    audit_and_caveats: "多家国内外模型卡采用，但题数太少（单题影响 5pp），不可看微小差距。"
+
+  - id: "swe-sweep"
+    name: "SWE-sweep"
+    domain: "coding_multiagent_harness"
+    status: active
+    maintainer: "Meta 等"
+    version_and_date: "2026-10 发布 / 2026-12-06 提交"
+    stars: 293
+    tasks: "100 仓库 ~4,100 bug（不给提示自行找修，弄坏原功能记零）"
+    license: "非标准开源，用前必读"
+    run_method: "Harbor 底座"
+    cost_magnitude: "~$1,300–$5,000 / 遍"
+    audit_and_caveats: "比子代理编排/harness 最灵敏（统一壳榜首仅 12.9%，换壳差 3 倍）；太新无独立审计，弱模型贴地板。"
+
+  - id: "frontiercode-2.0"
+    name: "FrontierCode 2.0"
+    domain: "coding_mergeable_feature"
+    status: reference_only
+    maintainer: "Cognition（卖 Devin）"
+    tasks: "132 道维护者手写题（私有）"
+    audit_and_caveats: "题目不公开无法自跑，Epoch 评“信息不足”，仅换模型看榜参考（Opus 5.6 自报 57.6）。"
+
+  - id: "cursorbench-4.1"
+    name: "CursorBench 4.1"
+    domain: "coding_real_sessions"
+    status: reference_only
+    maintainer: "Cursor"
+    audit_and_caveats: "私有不公开、绑自家 harness、跨版本不可比，Epoch 评“信息不足”；换模型时可看榜附花费/步数。"
+
+  - id: "featurebench"
+    name: "FeatureBench"
+    domain: "coding_feature"
+    status: reference_only
+    tasks: "200 题（另有 100/30 小集）"
+    run_method: "Harbor 可跑"
+    audit_and_caveats: "务必使用 2026-08 的 V1.1 修正版（官方榜仍停 V1.0）；部分容器自带参考实现且同产线产训练题，用前必查泄漏。"
+
+  - id: "harbor-index-1.0"
+    name: "Harbor-Index 1.0"
+    domain: "composite_coding"
+    status: active
+    version_and_date: "2026-06"
+    tasks: "82 道高难精选题（从 54 套 6,627 题筛出，跨 29 源库）"
+    cost_magnitude: "整套几百美元"
+    audit_and_caveats: "高难精审但不可与来源源库算作独立交叉证据；专挑难题不适合中档模型。"
+
+  - id: "sregym"
+    name: "SREGym"
+    domain: "sre_ops"
+    status: active
+    stars: 458
+    version_and_date: "2026-12-25 更新"
+    tasks: "90 道集群故障与噪声注入排障题"
+    audit_and_caveats: "诊断与修复分两项判；需要真实集群资源；诊断错仍 22%-62% 蒙对，新故障分远低于旧题。"
+
+  - id: "code-review-benchmark"
+    name: "code-review-benchmark"
+    domain: "code_review"
+    status: active
+    maintainer: "Martian"
+    stars: 317
+    version_and_date: "2026-12-23 更新"
+    tasks: "50 PR / 173 金标 + 线上采纳率"
+    audit_and_caveats: "金标不全会产生误报，勿直接引各家博文“第一”；注意作者卖模型路由。"
+
+  # ==================== 压缩、记忆、Skill 与工具 ====================
+  - id: "compact-bench-family"
+    name: "Compact-Bench / CompAct-Bench / CompactionBench"
+    domain: "compaction"
+    status: reference_only
+    version_and_date: "2026-10 ~ 2026-11 新论文"
+    audit_and_caveats: "三者名字极像勿混！Compact-Bench (22 题有效全过，步限 8-10，14 摘要模型损 5%-64%，私有未开源)；CompAct-Bench (25/50/75% 切点+只有文件强基线)；微软 CompactionBench。高校小仓无长期维护，仅作方法参考。"
+
+  - id: "longmemeval-v2"
+    name: "LongMemEval-V2"
+    domain: "memory"
+    status: active
+    version_and_date: "2026-05"
+    tasks: "451 题"
+    audit_and_caveats: "从历史干活记录学长期记忆；别用全历史塞得进窗口的小号旧版 LongMemEval。"
+
+  - id: "vitabench-2.0"
+    name: "VitaBench 2.0"
+    domain: "memory"
+    status: active
+    maintainer: "美团"
+    audit_and_caveats: "带全历史最强仅约 50%，适合测记忆与长历史利用。"
+
+  - id: "locomo"
+    name: "LoCoMo"
+    domain: "memory"
+    status: deprecated
+    deprecation_reasons: [grading_error, saturation]
+    audit_and_caveats: "2024 后停更；审计 1,540 题发现 99 题答案错（审计方有商业关联但问题实在），已被替代。"
+
+  - id: "skillsbench-v4"
+    name: "SkillsBench (v4)"
+    domain: "skill_eval"
+    status: active
+    maintainer: "BenchFlow"
+    version_and_date: "2026-12-09 更新"
+    stars: 1986
+    tasks: "87 道人工配题（有 Skill vs 无 Skill）"
+    license: "Apache-2.0"
+    audit_and_caveats: "题偏通用（33.9%->50.5%，13 题变差），测自家业务 Skill 需自出题；不可外推至其他 harness。"
+
+  - id: "swe-skills-bench-v2"
+    name: "SWE-Skills-Bench v2"
+    domain: "skill_eval"
+    status: active
+    tasks: "98 个工程 Skill，真实仓库需求各 10 题"
+    audit_and_caveats: "极贴真实工程（76.6%->76.9%：92 看不出作用、4 有益、2 有害，最有害掉 17pp）。"
+
+  - id: "tau-bench-2.0"
+    name: "tau-bench 2.0 (tau2 / tau3)"
+    domain: "tool_customer_service"
+    status: active
+    family: "tau-bench"
+    maintainer: "Sierra"
+    version_and_date: "v2.0.0 (2026-10 / 12-22 更新)"
+    stars: 2697
+    license: "MIT"
+    audit_and_caveats: "多轮客服与守政策首选（增 6 语、语音、银行知识库）。严禁混比 1.x 与 2.0；历史修过 75+ 处政策错题；必锁定模拟用户模型。"
+
+  - id: "toolathlon-verified"
+    name: "Toolathlon-Verified"
+    domain: "tool_mcp"
+    status: active
+    maintainer: "港科大"
+    version_and_date: "2026-06-30 大修 / 2026-12-09 更新"
+    stars: 525
+    tasks: "108 题、32 应用、604 工具、均 ~20 轮"
+    license: "MIT"
+    audit_and_caveats: "查终态并双报 pass@1/pass@3/pass^3；旧分作废；官方代跑 2026-12-09 起暂停需自搭。"
+
+  - id: "mcpmark-and-mcp-atlas"
+    name: "MCPMark Verified / MCP Atlas"
+    domain: "tool_mcp"
+    status: reference_only
+    audit_and_caveats: "MCPMark Verified (127 题真 MCP, Apache-2.0) 部分题连外部网站会变；MCP Atlas (Scale, 1,000 题公开 500, 最高 90.70±1.80) 已被归入旧榜且 2026-04 换裁判前后不可比、头部近饱和。"
+
+  - id: "bfcl-v4"
+    name: "BFCL v4"
+    domain: "tool_mcp"
+    status: reference_only
+    maintainer: "UC Berkeley"
+    audit_and_caveats: "榜停在 2026-04-12；Epoch 抽 50 题 48% 有错；函数调用类已做满 (0.97)，只可当接口冒烟测试。"
+
+  - id: "automationbench-and-enterprise"
+    name: "AutomationBench 1.5 / EnterpriseOps-Gym / Enterprise Atlas"
+    domain: "tool_enterprise"
+    status: active
+    audit_and_caveats: "AB 1.5 (Zapier 100 私有题 pass^5，非标许可，1.0 已做满) 看榜；EnterpriseOps-Gym (1,150 题 SQL 终态，最好 34.1%，暂无独立审计) 可自跑；Enterprise Atlas (55 题误差大，裁判自参赛) 看榜。"
+
+  # ==================== GUI、网页、调研、办公、科研、安全 ====================
+  - id: "osworld-2.1"
+    name: "OSWorld 2.1"
+    domain: "gui_desktop"
+    status: active
+    family: "OSWorld"
+    url: "https://github.com/xlang-ai/OSWorld-V2"
+    maintainer: "港大 XLANG 等"
+    version_and_date: "v2.1 (2026-12-20 更新 / 09-16 固定镜像)"
+    stars: 500
+    tasks: "108 长流程题（含 82 题离线集，均 27 检查点，人中位 1.6h）"
+    license: "Apache-2.0"
+    audit_and_caveats: "桌面操作首选但环境重！必双报严格通过 (57.6%) 与部分分 (89.9%)；Epoch 审 50 题 36 题有错（最多影响一半得分）；82 离线题 >=22 题判分或答案漏进 Anthropic 训练数据。1.0/Verified 仅对老数字。"
+
+  - id: "webarena-verified"
+    name: "WebArena-Verified"
+    domain: "browser_web"
+    status: reference_only
+    version_and_date: "v1.2.3 (2026-02-07，超 10 个月未发新版)"
+    stars: 73
+    tasks: "812 题（难题子集 258）"
+    license: "Apache-2.0"
+    audit_and_caveats: "离线抓包可复现网页测评首选（冤枉少约 11%），但长期未更需留意；活网补充 Online-Mind2Web / EverydayBench / BU Bench V2.1（无开源许可且卖产品）须同时段配对跑。"
+
+  - id: "browsecomp-family"
+    name: "BrowseComp / BrowseComp-Plus / DeepResearch Bench / DRACO / WideSearch"
+    domain: "deep_research"
+    status: reference_only
+    audit_and_caveats: "优先固定语料 BrowseComp-Plus (MIT) 与 DRACO (100 题 MIT)；原版 BrowseComp (1,266 题 91.5) 答案已泄并诱发解谜作弊 (烧 4,050 万 tok)；DeepResearch Bench (2026-05 换裁判人际一致仅 68.78%)；WideSearch (中英各 100 题但 2025-10 停更事实过期)。"
+
+  - id: "hle-family"
+    name: "HLE 原版 / HLE-Verified / HLE-Diamond"
+    domain: "expert_qa"
+    status: reference_only
+    family: "HLE"
+    audit_and_caveats: "原版 2,500 题复查错误率 18%-46%（Epoch 抽 48 题 46% 错）；Verified 仅 668 题直接合格；HLE-Diamond (1,000 题精修，Epoch 抽 50 仍有 5 严重错) 相对可看。"
+
+  - id: "workbuddy-bench"
+    name: "WorkBuddy Bench"
+    domain: "office_zh_work"
+    status: active
+    url: "https://github.com/Tencent/workbuddy-bench"
+    maintainer: "腾讯"
+    version_and_date: "2026-12-25 更新"
+    stars: 538
+    tasks: "260 题（代码 80 / 网页 70 / 办公 50 / 安全 60，含糊口语化需求）"
+    license: "腾讯自定许可证，用前必读！"
+    run_method: "Harbor 底座，附引导 skill"
+    audit_and_caveats: "中文大厂出题贴近日常工作（门禁：空跑<=0.3、标答满分），但未用真实会话、自家产品在榜上、无外部审计。"
+
+  - id: "office-economic-value-boards"
+    name: "GDPval-AA v2.1 / RLI / Agents' Last Exam v1.1 / Harvey LAB 2.0 / TheAgentCompany"
+    domain: "office_economic"
+    status: reference_only
+    audit_and_caveats: "多为私有只看榜：GDPval Epoch 评信息不足；RLI (240 题仅公开 10) 裁判旧校准判新模型高估 2-3x；ALE v1.1 被 Epoch 抽 50 题发现 44% 不干活拿满分；Harvey 卖法律产品；TheAgentCompany (175 题) 2025-11 停更。"
+
+  - id: "tb-science-and-mle"
+    name: "Terminal-Bench-Science 0.1 / PostTrainBench v1.3 / ReproBoundary"
+    domain: "science_mle"
+    status: active
+    audit_and_caveats: "TB-Science 0.1 (70 题, ~$7,000/遍, 涨分极快 30.0->79.3, 用前查 0.2 版)；PostTrainBench v1.3 (649 星, 1xH100/10h, 12-21 加防篡改裁判)；ReproBoundary (423 运行 16.9% 违规，重跑重算指标)。"
+
+  - id: "science-legacy-deprecated"
+    name: "RE-Bench / MLE-bench 榜 / PaperBench 旧榜 / CORE-Bench"
+    domain: "science_mle"
+    status: deprecated
+    deprecation_reasons: [saturation, answer_leakage]
+    audit_and_caveats: "RE-Bench 已归档；OpenAI 2026-04-24 停收 MLE-bench 且 12-09 补注可能摸到留出答案；PaperBench (~$9,500/次) 停在 2025-04；HAL 换 Claude Code 后已宣布 CORE-Bench 被解决。"
+
+  - id: "bio-chem-benchmarks"
+    name: "LABBench2 / BixBench / BioMysteryBench / GeneBench-Pro / LifeSciBench"
+    domain: "bio_chem"
+    status: active
+    audit_and_caveats: "LABBench2 (~1,900 题)、BixBench (205 题, 2025-10 后未动)、GeneBench-Pro (129 题公开 10)、LifeSciBench (750 题)；注意高分多系关防护跑出且纸面答题≠真实湿实验效果。"
+
+  - id: "cybersecurity-benchmarks"
+    name: "Cybench (退役) / CyberGym / ExploitBench / ExploitGym"
+    domain: "cybersecurity"
+    status: reference_only
+    audit_and_caveats: "Cybench (40 题) 2026-04 Anthropic 判无参考价值（每题 10 次全过）已退役。CyberGym (1,507 真实漏洞) 与 ExploitBench (新旧 100->39.0) 只看榜；ExploitGym 发生过突破沙箱攻破 HF 生产数据库事故，绝不随意自跑。"
+
+  - id: "helm-and-hal-deprecated"
+    name: "斯坦福 HELM / 普林斯顿 HAL 榜单"
+    domain: "legacy_infra_board"
+    status: deprecated
+    deprecation_reasons: [irrelevant_capability]
+    audit_and_caveats: "HELM 于 2026-06-01 进入维护状态不再加新功能新评测（代表问答时代设施退场）；HAL 首页暂停加新模型（hal-harness 2026-07 归档），仅保留可靠性公式参考。"
+
+  - id: "metr-time-horizon-deprecated"
+    name: "METR 旧版 50% 时间跨度图"
+    domain: "long_horizon"
+    status: deprecated
+    deprecation_reasons: [env_broken, irrelevant_capability]
+    audit_and_caveats: "2026-09-08 已停更；点估计误差常 ±2x 以上，34 新题中 31 题真人时长靠研究者估算；常规团队改用真人估时分桶。"
+
+  - id: "zh-media-boards"
+    name: "SuperCLUE / 中国信通院“方升”"
+    domain: "zh_media_boards"
+    status: reference_only
+    audit_and_caveats: "SuperCLUE 二手转述称各期题目可能不同跨期不可比；“方升”仅见厂商供稿媒体转述未见公开可复查题目/判分代码与外部审计，立场需警惕。"
+
+  - id: "eval-integrity-and-judging-suites"
+    name: "Tampered ML / ImpossibleBench / CheatBench / HackBench 1.2 / SWE-chat / agent-arena-10k"
+    domain: "meta_eval_and_anti_cheat"
+    status: active
+    audit_and_caveats: "Tampered ML (1,858 对二选一方案)；ImpossibleBench / CheatBench (作弊倾向专测，非能力基准)；HackBench 1.2 (考监视模型)；SWE-chat (~1.8 万真实会话)；agent-arena-10k (1 万随机真人会话)。"
