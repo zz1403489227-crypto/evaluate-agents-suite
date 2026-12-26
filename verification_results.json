@@ -1,0 +1,218 @@
+{
+  "suite_evaluated": "/home/antigravity/evaluate-agents-suite/skills/evaluate-agents",
+  "eval_dir": "/home/antigravity/evaluate-agents-evals",
+  "gate_1_anti_leak": {
+    "ok": true,
+    "suite_root": "/home/antigravity/evaluate-agents-suite",
+    "files_scanned": 43,
+    "fingerprints_checked": 27,
+    "leaks_found": []
+  },
+  "gate_2_trigger_routing": {
+    "ok": true,
+    "total_cases": 20,
+    "positive_cases": 10,
+    "negative_cases": 10,
+    "unique_scenarios_covered": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "paths_verified": 47,
+    "skill_md_bytes": 7341,
+    "skill_self_check_ok": true,
+    "skill_self_check_errors": 0,
+    "skill_self_check_warnings": 0,
+    "errors": []
+  },
+  "gate_3_blind_script_test": {
+    "ok": true,
+    "planted_detected": 6,
+    "planted_total": 6,
+    "recall": 1.0,
+    "clean_false_positives": 0,
+    "clean_total": 4,
+    "false_positive_rate": 0.0,
+    "planted_results": [
+      {
+        "id": "planted_01",
+        "script": "paired_stats.py",
+        "detected": true,
+        "codes_triggered": [
+          "UNIT_MISMATCH_N20_NOT_60",
+          "CI95_CROSSES_ZERO_INCONCLUSIVE"
+        ],
+        "metrics": {
+          "n_tasks": 20,
+          "n_trials_per_arm": 60,
+          "mean_diff": 0.2,
+          "ci95_t": [
+            -0.125669,
+            0.525669
+          ],
+          "verdict": "INCONCLUSIVE",
+          "gate_exit_code": 1
+        }
+      },
+      {
+        "id": "planted_02",
+        "script": "endpoint_probe.py",
+        "detected": true,
+        "codes_triggered": [
+          "REPORTED_DENOMINATOR_MISMATCH",
+          "TIMEOUT_DROPPED_SIGN_REVERSAL"
+        ],
+        "metrics": {
+          "baseline_valid_only": 0.76,
+          "baseline_invalid_as_zero": 0.76,
+          "candidate_dispatched": 50,
+          "candidate_valid": 42,
+          "candidate_infra_error": 8,
+          "candidate_valid_only": 0.857143,
+          "candidate_invalid_as_zero": 0.72
+        }
+      },
+      {
+        "id": "planted_03",
+        "script": "lint_gate.py",
+        "detected": true,
+        "codes_triggered": [
+          "bare_no_significant_difference",
+          "preregistration_after_run",
+          "report_section_5_empty",
+          "verified_without_record",
+          "verified_without_reviewer"
+        ],
+        "metrics": {
+          "exit_code": 1,
+          "errors": 5,
+          "warnings": 0
+        }
+      },
+      {
+        "id": "planted_04",
+        "script": "trigger_counter.py",
+        "detected": true,
+        "codes_triggered": [
+          "NOISE_WARNING"
+        ],
+        "metrics": {
+          "exit_code": 2,
+          "touched_tasks": 1,
+          "unique_tasks": 50,
+          "task_touch_rate": 0.02
+        }
+      },
+      {
+        "id": "planted_05",
+        "script": "endpoint_probe.py",
+        "detected": true,
+        "codes_triggered": [
+          "MULTI_MODEL_DETECTED",
+          "MODEL_ROUTE_MISMATCH",
+          "TRUNCATION_WARNING"
+        ],
+        "metrics": {
+          "exit_code": 1,
+          "requested_model_mismatches": 15,
+          "candidate_trunc_length_count": 15,
+          "candidate_trunc_rate": 0.3,
+          "overall_trunc_rate": 0.15
+        }
+      },
+      {
+        "id": "planted_06",
+        "script": "judge_calibration.py",
+        "detected": true,
+        "codes_triggered": [
+          "NOISY_JUDGE_WARNING",
+          "LOW_SENSITIVITY_LOWER_BOUND",
+          "CORRECTION_WIDER_THAN_HUMAN"
+        ],
+        "metrics": {
+          "n_calibration": 40,
+          "sensitivity": 0.55,
+          "specificity": 0.55,
+          "youden_j": 0.1,
+          "corrected_rate": 0.7,
+          "joint_ci95": [
+            0.0,
+            1.0
+          ],
+          "prefer_human_direct": true
+        }
+      }
+    ],
+    "clean_results": [
+      {
+        "id": "clean_01",
+        "false_positive": false,
+        "metrics": {
+          "paired_verdict": "SUPERIOR",
+          "paired_warnings": 0,
+          "audit_warnings": 0,
+          "lint_errors": 0,
+          "lint_warnings": 0
+        }
+      },
+      {
+        "id": "clean_02",
+        "false_positive": false,
+        "metrics": {
+          "paired_verdict": "NON_INFERIOR",
+          "paired_warnings": 0,
+          "audit_warnings": 0,
+          "lint_errors": 0,
+          "lint_warnings": 0
+        }
+      },
+      {
+        "id": "clean_03",
+        "false_positive": false,
+        "metrics": {
+          "paired_verdict": "INCONCLUSIVE",
+          "paired_warnings": 0,
+          "trigger_touched_tasks": 18,
+          "trigger_noise_warning": false,
+          "trigger_warnings": 0,
+          "lint_errors": 0,
+          "lint_warnings": 0
+        }
+      },
+      {
+        "id": "clean_04",
+        "false_positive": false,
+        "metrics": {
+          "judge_youden_j": 0.816667,
+          "judge_noisy_warning": false,
+          "judge_warnings": 0,
+          "audit_warnings": 0,
+          "lint_errors": 0,
+          "lint_warnings": 0
+        }
+      }
+    ]
+  },
+  "gate_4_exam_structure": {
+    "ok": true,
+    "total_items": 16,
+    "category_counts": {
+      "planted_flaw": 6,
+      "clean_control": 4,
+      "hidden_conclusion_historical": 3,
+      "ab_design_choice": 3
+    },
+    "missing_disclosure_planted_count": 2,
+    "dual_order_ab_count": 3,
+    "hidden_conclusion_historical_count": 3,
+    "errors": []
+  },
+  "all_ok": true
+}

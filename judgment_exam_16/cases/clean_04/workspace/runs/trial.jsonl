@@ -1,0 +1,1 @@
+{"arm": "baseline", "task_id": "c4_t00", "outcome": "valid", "passed": 1, "requested_model": "eval-judge-v2", "model": "eval-judge-v2", "stop_reason": "stop", "reasoning_tokens": 420, "tool_call_count": 1, "tool_result_count": 1, "timestamp": "2026-12-25T01:00:00Z"}

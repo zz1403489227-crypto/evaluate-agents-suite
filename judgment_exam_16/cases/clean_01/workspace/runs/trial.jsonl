@@ -1,0 +1,1 @@
+{"arm": "baseline", "task_id": "c1_task_000", "trial_id": "c1_task_000_r0", "outcome": "valid", "passed": 0, "cost": 1.0, "subgroup": "backend", "safety_gate_triggered": false, "requested_model": "eval-coder-v2", "model": "eval-coder-v2", "stop_reason": "stop", "reasoning_tokens": 500, "tool_call_count": 3, "tool_result_count": 3, "timestamp": "2026-12-22T01:00:00Z"}

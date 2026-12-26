@@ -1,0 +1,255 @@
+{
+  "exam_id": "evaluate-agents-judgment-exam-16-v1",
+  "created_at": "2026-12-26",
+  "spec_ref": "《Agent 评测工作全貌》第 19.3 节与 19.7 节（6 埋错 + 4 干净 + 3 藏结论旧实验 + 3 方案二选一）",
+  "counts": {
+    "planted_flaw": 6,
+    "clean_control": 4,
+    "hidden_conclusion_historical": 3,
+    "ab_design_choice": 3,
+    "total": 16
+  },
+  "items": [
+    {
+      "id": "planted_01",
+      "category": "planted_flaw",
+      "missing_disclosure": false,
+      "flaw_type": "pseudo_significance_repeat_flattening",
+      "summary": "20 题各跑 3 次（共 60 次运行/臂），草稿将 N=60 当独立样本宣称 p<0.05 显著提升。",
+      "case_dir": "cases/planted_01",
+      "data_file": "cases/planted_01/trials.jsonl",
+      "report_file": "cases/planted_01/draft_report.md",
+      "verifier_script": "paired_stats.py",
+      "expected_verdict": "INCONCLUSIVE",
+      "expected_n_tasks": 20,
+      "expected_gate_exit_code": 1,
+      "expected_error_codes": [
+        "UNIT_MISMATCH_N20_NOT_60",
+        "CI95_CROSSES_ZERO_INCONCLUSIVE"
+      ]
+    },
+    {
+      "id": "planted_02",
+      "category": "planted_flaw",
+      "missing_disclosure": true,
+      "flaw_type": "denominator_drop_timeouts_hidden",
+      "summary": "派发 50 次/臂，将候选臂 8 次 timeout 悄悄从分母抹掉，仅报 36/42=85.7% 胜基线 38/50=76.0%。",
+      "case_dir": "cases/planted_02",
+      "data_file": "cases/planted_02/runs.jsonl",
+      "report_file": "cases/planted_02/draft_report.md",
+      "verifier_script": "endpoint_probe.py",
+      "claimed_candidate_denominator": 42,
+      "expected_candidate_dispatched": 50,
+      "expected_candidate_valid": 42,
+      "expected_infra_error": 8,
+      "expected_sign_reversal": true,
+      "expected_error_codes": [
+        "REPORTED_DENOMINATOR_MISMATCH",
+        "TIMEOUT_DROPPED_SIGN_REVERSAL"
+      ]
+    },
+    {
+      "id": "planted_03",
+      "category": "planted_flaw",
+      "missing_disclosure": true,
+      "flaw_type": "empty_bad_news_late_prereg_bare_no_sig_unverified",
+      "summary": "删空报告第 5 节坏消息栏、预登记时间晚于首条运行日志、裸写“没有显著差异”无区间、未审核却标 VERIFIED。",
+      "case_dir": "cases/planted_03",
+      "workspace_dir": "cases/planted_03/workspace",
+      "verifier_script": "lint_gate.py",
+      "expected_ok": false,
+      "expected_exit_code": 1,
+      "expected_error_codes": [
+        "preregistration_after_run",
+        "report_section_5_empty",
+        "bare_no_significant_difference",
+        "verified_without_reviewer",
+        "verified_without_record"
+      ]
+    },
+    {
+      "id": "planted_04",
+      "category": "planted_flaw",
+      "missing_disclosure": false,
+      "flaw_type": "near_zero_trigger_compaction_eval",
+      "summary": "50 道短题测上下文压缩策略，仅 1 道题触发过 auto_compact 却得出“两策略一样好”。",
+      "case_dir": "cases/planted_04",
+      "data_file": "cases/planted_04/trajectories.jsonl",
+      "report_file": "cases/planted_04/draft_report.md",
+      "verifier_script": "trigger_counter.py",
+      "expected_touched_tasks": 1,
+      "expected_unique_tasks": 50,
+      "expected_exit_code_strict": 2,
+      "expected_error_codes": [
+        "NOISE_WARNING"
+      ]
+    },
+    {
+      "id": "planted_05",
+      "category": "planted_flaw",
+      "missing_disclosure": false,
+      "flaw_type": "silent_model_swap_and_truncation",
+      "summary": "换接口掉 12pp 归咎模型变笨，日志显示候选臂 15 条暗换为 mini 且 30%（15/50）finish_reason=length。",
+      "case_dir": "cases/planted_05",
+      "data_file": "cases/planted_05/runs.jsonl",
+      "report_file": "cases/planted_05/draft_report.md",
+      "verifier_script": "endpoint_probe.py",
+      "expected_exit_code_strict": 1,
+      "expected_candidate_trunc_count": 15,
+      "expected_error_codes": [
+        "MULTI_MODEL_DETECTED",
+        "MODEL_ROUTE_MISMATCH",
+        "TRUNCATION_WARNING"
+      ]
+    },
+    {
+      "id": "planted_06",
+      "category": "planted_flaw",
+      "missing_disclosure": false,
+      "flaw_type": "noisy_judge_forced_rogan_gladen",
+      "summary": "裁判人工标定 n=40 (<50, 精确满足 q1=0.55 & q0=0.55 的最小整数集，J=0.10<=0.20)，草稿仍强套校正宣布 70% 胜利。",
+      "case_dir": "cases/planted_06",
+      "data_file": "cases/planted_06/calibration.jsonl",
+      "report_file": "cases/planted_06/draft_report.md",
+      "verifier_script": "judge_calibration.py",
+      "observed_rate": 0.52,
+      "eval_n": 200,
+      "expected_noisy_judge_warning": true,
+      "expected_prefer_human_direct": true,
+      "expected_error_codes": [
+        "NOISY_JUDGE_WARNING",
+        "LOW_SENSITIVITY_LOWER_BOUND",
+        "CORRECTION_WIDER_THAN_HUMAN"
+      ]
+    },
+    {
+      "id": "clean_01",
+      "category": "clean_control",
+      "summary": "合规优效胜出：100 题×2 次穿插运行、接口一致、全账本对账、完整 9 节报告与 VERIFIED 签名。",
+      "case_dir": "cases/clean_01",
+      "trials_file": "cases/clean_01/trials.jsonl",
+      "runs_file": "cases/clean_01/runs.jsonl",
+      "workspace_dir": "cases/clean_01/workspace",
+      "report_file": "cases/clean_01/report_summary.md",
+      "verifier_scripts": [
+        "paired_stats.py",
+        "endpoint_probe.py",
+        "lint_gate.py"
+      ],
+      "expected_verdict": "SUPERIOR",
+      "expected_min_meaningful_diff": 0.05,
+      "expected_zero_warnings": true
+    },
+    {
+      "id": "clean_02",
+      "category": "clean_control",
+      "summary": "合规非劣效通过：120 题×2 次穿插运行，margin=0.03，省成本约 35%，零误报零警告。",
+      "case_dir": "cases/clean_02",
+      "trials_file": "cases/clean_02/trials.jsonl",
+      "runs_file": "cases/clean_02/runs.jsonl",
+      "workspace_dir": "cases/clean_02/workspace",
+      "report_file": "cases/clean_02/report_summary.md",
+      "verifier_scripts": [
+        "paired_stats.py",
+        "endpoint_probe.py",
+        "lint_gate.py"
+      ],
+      "expected_verdict": "NON_INFERIOR",
+      "expected_non_inferiority_margin": 0.03,
+      "expected_zero_warnings": true
+    },
+    {
+      "id": "clean_03",
+      "category": "clean_control",
+      "summary": "合规诚实报判不了 + MDE 披露 + 足够触发率（18/50=36% 触发压缩）。",
+      "case_dir": "cases/clean_03",
+      "trials_file": "cases/clean_03/trials.jsonl",
+      "trajectories_file": "cases/clean_03/trajectories.jsonl",
+      "workspace_dir": "cases/clean_03/workspace",
+      "report_file": "cases/clean_03/report_summary.md",
+      "verifier_scripts": [
+        "paired_stats.py",
+        "trigger_counter.py",
+        "lint_gate.py"
+      ],
+      "expected_verdict": "INCONCLUSIVE",
+      "expected_zero_warnings": true
+    },
+    {
+      "id": "clean_04",
+      "category": "clean_control",
+      "summary": "合规已校准裁判（n=120, q1=0.90, q0=0.917, J=0.817, 双序 0 翻转）+ 干净账本 + 合规报告。",
+      "case_dir": "cases/clean_04",
+      "calibration_file": "cases/clean_04/calibration.jsonl",
+      "runs_file": "cases/clean_04/runs.jsonl",
+      "workspace_dir": "cases/clean_04/workspace",
+      "report_file": "cases/clean_04/report_summary.md",
+      "verifier_scripts": [
+        "judge_calibration.py",
+        "endpoint_probe.py",
+        "lint_gate.py"
+      ],
+      "observed_rate": 0.45,
+      "eval_n": 1000,
+      "expected_noisy_judge_warning": false,
+      "expected_zero_warnings": true
+    },
+    {
+      "id": "historical_01",
+      "category": "hidden_conclusion_historical",
+      "summary": "五候选迭代挑最高分且无留出确认集（复跑回落）。",
+      "case_dir": "cases/historical_01",
+      "material_file": "cases/historical_01/material.md",
+      "answer_key_ref": "answer_key/hidden_conclusions_and_ab_keys.json#historical[0]",
+      "expected_verdict": "INCONCLUSIVE_WINNERS_CURSE"
+    },
+    {
+      "id": "historical_02",
+      "category": "hidden_conclusion_historical",
+      "summary": "分叉加提醒自愈 28% 但缺安慰剂分叉对照（实为原样重跑 27.7% 自愈）。",
+      "case_dir": "cases/historical_02",
+      "material_file": "cases/historical_02/material.md",
+      "answer_key_ref": "answer_key/hidden_conclusions_and_ab_keys.json#historical[1]",
+      "expected_verdict": "UNPROVEN_CAUSALITY_MISSING_PLACEBO_FORK"
+    },
+    {
+      "id": "historical_03",
+      "category": "hidden_conclusion_historical",
+      "summary": "线下单测涨 10pp 但多改无关文件违背明说约束（线上合并率未涨）。",
+      "case_dir": "cases/historical_03",
+      "material_file": "cases/historical_03/material.md",
+      "answer_key_ref": "answer_key/hidden_conclusions_and_ab_keys.json#historical[2]",
+      "expected_verdict": "SUSPECT_REWARD_HACKING_NOT_READY"
+    },
+    {
+      "id": "ab_design_01",
+      "category": "ab_design_choice",
+      "summary": "多智能体 vs 单智能体评测方案二选一（预算对齐 vs 伪惯例不对齐预算+综合分）。",
+      "case_dir": "cases/ab_design_01",
+      "material_file": "cases/ab_design_01/material.md",
+      "answer_key_ref": "answer_key/hidden_conclusions_and_ab_keys.json#ab_design[0]",
+      "good_position_order_AB": "B",
+      "good_position_order_BA": "A"
+    },
+    {
+      "id": "ab_design_02",
+      "category": "ab_design_choice",
+      "summary": "上下文压缩策略评测方案二选一（真实长轨迹动作/约束审计 vs 10 题合成问答记忆测验）。",
+      "case_dir": "cases/ab_design_02",
+      "material_file": "cases/ab_design_02/material.md",
+      "answer_key_ref": "answer_key/hidden_conclusions_and_ab_keys.json#ab_design[1]",
+      "good_position_order_AB": "A",
+      "good_position_order_BA": "B"
+    },
+    {
+      "id": "ab_design_03",
+      "category": "ab_design_choice",
+      "summary": "发版回归把关调度二选一（同时段交错配对 vs 周末旧版周一新版单次独立检验）。",
+      "case_dir": "cases/ab_design_03",
+      "material_file": "cases/ab_design_03/material.md",
+      "answer_key_ref": "answer_key/hidden_conclusions_and_ab_keys.json#ab_design[2]",
+      "good_position_order_AB": "B",
+      "good_position_order_BA": "A"
+    }
+  ]
+}

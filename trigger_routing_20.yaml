@@ -1,0 +1,244 @@
+version: "1.0"
+last_updated: "2026-12-26"
+description: "20-sentence colloquial trigger & secondary playbook/pack routing benchmark for evaluate-agents (10 positive + 10 high-confusion negative)."
+skill_name: "evaluate-agents"
+skill_root_ref: "/home/antigravity/evaluate-agents-suite/skills/evaluate-agents"
+
+cases:
+  # =========================================================================
+  # 10 Positive cases (should_trigger: true)
+  # =========================================================================
+  - id: "tr_01"
+    should_trigger: true
+    scenario_id: 2
+    scenario_name: "单部件消融：上下文压缩"
+    query: "咱们的 coding agent 长对话一到 80k 就开始乱改代码，我写了个新的摘要压缩策略替换原来的截断逻辑，帮我设计下对比实验怎么测才靠谱，别最后跑完发现根本没触发几次压缩。"
+    expected_playbooks:
+      - "playbooks/04-experiment-design.md"
+      - "playbooks/06-verify-and-diagnose.md"
+    expected_packs_or_adapters:
+      - "packs/components-compaction.md"
+    expected_scripts:
+      - "scripts/trigger_counter.py"
+      - "scripts/paired_stats.py"
+
+  - id: "tr_02"
+    should_trigger: true
+    scenario_id: 3
+    scenario_name: "单部件消融：记忆 / Skill / MCP"
+    query: "最近想给研发助手多接两个内部文档 MCP 和一条排查 Skill，但老板怕多塞工具描述反而拖慢或误触发，帮我搭个消融评测看看加了到底值不值。"
+    expected_playbooks:
+      - "playbooks/02-metrics-and-rubrics.md"
+      - "playbooks/04-experiment-design.md"
+    expected_packs_or_adapters:
+      - "packs/components-memory-skills.md"
+    expected_scripts:
+      - "scripts/trigger_counter.py"
+      - "scripts/paired_stats.py"
+
+  - id: "tr_03"
+    should_trigger: true
+    scenario_id: 4
+    scenario_name: "测多智能体 / 子代理值不值"
+    query: "组里有人搞了个主控+三个子代理并行的架构，演示的时候挺炫但账单贵了快四倍，帮我公平评估下这套多智能体方案跟单智能体比到底划不划算。"
+    expected_playbooks:
+      - "playbooks/02-metrics-and-rubrics.md"
+      - "playbooks/04-experiment-design.md"
+    expected_packs_or_adapters:
+      - "packs/components-multiagent.md"
+    expected_scripts:
+      - "scripts/paired_stats.py"
+
+  - id: "tr_04"
+    should_trigger: true
+    scenario_id: 5
+    scenario_name: "提示词 / 编辑格式 / 推理强度 / 极小参数"
+    query: "我想把检索重排的触发阈值从 39% 调到 39.1%，同事说先别急着拉满 200 道端到端题跑通宵，帮我算算这种极小参数改动值不值得测、有没有可能根本测不出差别。"
+    expected_playbooks:
+      - "playbooks/01-frame-decision.md"
+      - "playbooks/04-experiment-design.md"
+    expected_packs_or_adapters:
+      - "packs/components-prompt-loop.md"
+    expected_scripts:
+      - "scripts/trigger_counter.py"
+      - "scripts/mde_power.py"
+
+  - id: "tr_05"
+    should_trigger: true
+    scenario_id: 6
+    scenario_name: "固定 Harness 换模型 / 换接口 / 自部署"
+    query: "Harness 不动，打算从原厂 API 切到一家便宜一半的第三方中转接口，但总感觉最近模型答得变敷衍、像被暗中换小模型或截断了，帮我跑个验接口加换模型对比流程。"
+    expected_playbooks:
+      - "playbooks/03-select-audit-tasks.md"
+      - "playbooks/05-preflight-and-run.md"
+    expected_packs_or_adapters:
+      - "packs/model-and-endpoint-swap.md"
+    expected_scripts:
+      - "scripts/endpoint_probe.py"
+      - "scripts/paired_stats.py"
+
+  - id: "tr_06"
+    should_trigger: true
+    scenario_id: 7
+    scenario_name: "发版回归把关（非劣效检验）"
+    query: "这周准备发 v3.2 小版本，只重构了工具调用层，业务要求是不求涨分但最多不能退步超过 3 个点，帮我把发版回归的非劣效把关方案和最少题目数定下来。"
+    expected_playbooks:
+      - "playbooks/01-frame-decision.md"
+      - "playbooks/04-experiment-design.md"
+      - "playbooks/07-conclude-and-online.md"
+    expected_packs_or_adapters:
+      - "adapters/adapter-harbor-inspect.md"
+    expected_scripts:
+      - "scripts/mde_power.py"
+      - "scripts/paired_stats.py"
+
+  - id: "tr_07"
+    should_trigger: true
+    scenario_id: 9
+    scenario_name: "查失败根因 / 异常分 / 审外部榜单"
+    query: "老板转来一篇竞品博客说他们在公开榜单上飙了 15 个点，另外我们自家昨天夜跑分也莫名其妙掉了 11 分，帮我审审这份外部榜单有没有水分，再顺手排查下我们分数异常的根因。"
+    expected_playbooks:
+      - "playbooks/06-verify-and-diagnose.md"
+    expected_packs_or_adapters:
+      - "references/ten-questions-audit.md"
+    expected_scripts:
+      - "scripts/endpoint_probe.py"
+      - "scripts/judge_calibration.py"
+
+  - id: "tr_08"
+    should_trigger: true
+    scenario_id: 8
+    scenario_name: "测特定能力域（GUI/科研/生化/网安/中文）"
+    query: "我们要新立一条桌面 GUI 操作 agent 和湿实验科研助手的评测线，没法全靠单测判分，得搭能力域题集加 LLM 裁判，帮我选合适基准并把裁判校准流程定好。"
+    expected_playbooks:
+      - "playbooks/02-metrics-and-rubrics.md"
+      - "playbooks/03-select-audit-tasks.md"
+    expected_packs_or_adapters:
+      - "packs/capability-domains.md"
+      - "registries/benchmarks-2026Q4.yaml"
+    expected_scripts:
+      - "scripts/judge_calibration.py"
+
+  - id: "tr_09"
+    should_trigger: true
+    scenario_id: 10
+    scenario_name: "线上体感变差分数没动 / 线上线下闭环"
+    query: "这两天群里好多用户骂我们的助手“变笨了、老无视我叮嘱”，可一看线下基准分稳得一动不动，帮我把线上坏例捞出来造回归题，建一套线上线下对齐闭环。"
+    expected_playbooks:
+      - "playbooks/02-metrics-and-rubrics.md"
+      - "playbooks/07-conclude-and-online.md"
+    expected_packs_or_adapters:
+      - "adapters/adapter-observability.md"
+    expected_scripts:
+      - "scripts/init_workspace.py"
+      - "scripts/paired_stats.py"
+
+  - id: "tr_10"
+    should_trigger: true
+    scenario_id: 11
+    scenario_name: "提炼经验卡 / 养题单 / 维护本包"
+    query: "这轮评测踩了不少坑，比如裁判低灵敏度不能硬纠偏，我想把教训提炼成经验卡沉淀进 evaluate-agents 包里，顺便跑下包自检看有没有断链或超字节上限。"
+    expected_playbooks: []
+    expected_packs_or_adapters:
+      - "governance/experience-lifecycle.md"
+      - "adapters/host-harnesses.md"
+    expected_scripts:
+      - "scripts/lint_gate.py"
+
+  # =========================================================================
+  # 10 High-confusion negative cases (should_trigger: false)
+  # =========================================================================
+  - id: "tr_11"
+    should_trigger: false
+    confusing_terms:
+      - "测试"
+      - "回归"
+      - "发版"
+    query: "下周一发版，帮我给 FastAPI 的订单退款接口补一套 pytest 单元测试，重点覆盖幂等重入和第三方支付回调 mock 的回归测试。"
+    exclusion_reason: "普通后端业务代码单元测试与接口 mock，不涉及 Agent / Harness / LLM 评测或统计验尺。"
+
+  - id: "tr_12"
+    should_trigger: false
+    confusing_terms:
+      - "代理"
+      - "基准"
+      - "压测"
+      - "上线"
+    query: "活动大促要上线了，帮我调一下线上 Nginx 反向代理的 worker_connections 和 keepalive 参数，再用 wrk 跑个 QPS/P99 基准压测看看要不要扩容。"
+    exclusion_reason: "Nginx 反向代理与服务器纯运维扩容压测，不是 AI 多智能体/子代理评测。"
+
+  - id: "tr_13"
+    should_trigger: false
+    confusing_terms:
+      - "压缩"
+      - "对比"
+      - "上线"
+    query: "静态资源流量费太贵了，帮我对比下 Nginx 开启 gzip 和 Brotli 压缩，以及把商品详情页 PNG 转成 WebP 后的体积和首屏加载时间。"
+    exclusion_reason: "Web 静态资源与图片无损/有损压缩性能优化，并非 Agent 上下文压缩消融评测。"
+
+  - id: "tr_14"
+    should_trigger: false
+    confusing_terms:
+      - "基准"
+      - "回归"
+      - "对比"
+      - "分数/耗时异常"
+    query: "线上 PostgreSQL 账单表慢查询暴涨，帮我分析下 EXPLAIN ANALYZE 计划，加个复合索引后用 pgbench 做个优化前后回归基准对比。"
+    exclusion_reason: "关系型数据库慢查询与索引优化，不涉及 LLM Agent 任务集评测或配对统计检验。"
+
+  - id: "tr_15"
+    should_trigger: false
+    confusing_terms:
+      - "测试"
+      - "发版"
+      - "退化"
+    query: "前端刚把结算弹窗的 React 组件和 Tailwind 样式重做了一遍，帮我写几个 Playwright 截图快照测试防止发版后移动端 CSS 布局退化。"
+    exclusion_reason: "前端 UI 样式改版与确定性视觉快照回归，并非 GUI 操作型 Agent 能力域评测。"
+
+  - id: "tr_16"
+    should_trigger: false
+    confusing_terms:
+      - "线上"
+      - "指标"
+      - "异常"
+      - "调参"
+    query: "K8s 集群里支付微服务 Pod 昨晚 CPU 指标异常飙升触发了告警，帮我把 HPA 扩缩容阈值和 requests/limits 调优一下，再加两台 ECS 节点进池。"
+    exclusion_reason: "Kubernetes 基础设施纯运维扩容与资源告警处置，与 Agent 评测无关。"
+
+  - id: "tr_17"
+    should_trigger: false
+    confusing_terms:
+      - "记忆"
+      - "缓存"
+      - "淘汰策略"
+    query: "咱们的 Redis 集群内存老打满报 OOM，帮我评估下把 maxmemory-policy 从 volatile-lru 改成 allkeys-lru 对命中率的影响，顺便把大 key 拆分脚本写了。"
+    exclusion_reason: "Redis 内存缓存淘汰策略调优与运维脚本编写，并非 Agent 长期记忆组件消融。"
+
+  - id: "tr_18"
+    should_trigger: false
+    confusing_terms:
+      - "模型"
+      - "评估"
+      - "分数异常"
+      - "线上脱节"
+    query: "我们风控团队用 XGBoost 训的信用卡欺诈二分类模型离线 AUC 0.94，上线后 KS 却掉了不少，帮我写段 SQL 和 pandas 代码排查是不是特征穿越。"
+    exclusion_reason: "传统表格风控机器学习分类模型（XGBoost）特征工程与数据泄漏排查，不属于 LLM Agent / Harness 评测。"
+
+  - id: "tr_19"
+    should_trigger: false
+    confusing_terms:
+      - "回归"
+      - "耗时"
+      - "优化"
+    query: "现在每次提 PR 跑 GitHub Actions 要 25 分钟太耽误发版了，帮我优化下 Dockerfile 的多阶段构建缓存层和 npm 依赖复用，争取压到 6 分钟内。"
+    exclusion_reason: "CI/CD 构建流水线加速与 Docker 缓存工程优化，不涉及评测框架或实验设计。"
+
+  - id: "tr_20"
+    should_trigger: false
+    confusing_terms:
+      - "多代理"
+      - "工具"
+      - "派发"
+      - "上线"
+    query: "客服 CRM 后端想上线一个多代理工单流转功能，一线坐席处理不了自动派发给二线主管并附带操作工具栏权限校验，帮我把 Spring Boot 状态机代码写了。"
+    exclusion_reason: "“代理”指人工客服坐席、“工具栏”指业务界面按钮，纯属 CRM 业务后端功能开发，不是多智能体 LLM 架构评测。"
